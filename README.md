@@ -4,14 +4,14 @@ Im GBS-Modul 346 «Cloudlösungen konzipieren und realisieren» soll ein Fotoupl
 
 ## Inbetriebnahme
 
-Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git, Python ab 3.10 und AWS CLI v2. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
+Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git, Bash, `jq` (unter Ubuntu: `sudo apt install jq`) und AWS CLI v2. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
 
 ```bash
 git clone https://github.com/laurin-gbssg/FaceRecognition.git
 cd FaceRecognition
 aws sts get-caller-identity --region us-east-1
-python3 -B scripts/init.py
-python3 -B scripts/test.py
+bash scripts/init.sh
+bash scripts/test.sh
 ```
 
 Init verwendet `us-east-1` und `nodejs22.x`, liest die vorhandene `LabRole` aus und speichert die Rollenkonfiguration und die Ressourcennamen in `config/project.local.json`. Es gibt Stack, Bucketnamen, Funktion und Runtime aus. Der Test verwendet das mitgelieferte Bezos-Porträt. Erwartet sind der Name Jeff Bezos mit `MatchConfidence` und der lokale Pfad `results/<Lauf-ID>.json`.
@@ -19,8 +19,8 @@ Init verwendet `us-east-1` und `nodejs22.x`, liest die vorhandene `LabRole` aus 
 ## Weitere Bilder und Wiederholung
 
 ```bash
-python3 -B scripts/test.py testbilder/ohne-gesichter.png
-python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
+bash scripts/test.sh testbilder/ohne-gesichter.png
+bash scripts/test.sh testbilder/bezos-und-sanchez.jpg
 ```
 
 Beim ersten Bild meldet der Test eine erfolgreiche Analyse ohne Treffer. Beim zweiten erwarten wir Jeff Bezos und Lauren Sánchez. Rekognition lieferte im dokumentierten Lauf die Namensform «Laura Sánchez». Für eigene zulässige JPEG- oder PNG-Bilder gebt den Dateipfad an. Setzt Pfade mit Leerzeichen in Anführungszeichen. Zugriff, Timeout und ungültige Ergebnisse führen bei Fehlern zu einem Nicht-Null-Exitcode. [Bildquellen und Ergebnisse](docs/tests.md#testbilder)
