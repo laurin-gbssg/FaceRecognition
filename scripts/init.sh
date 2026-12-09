@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Installiert beide Buckets, Lambda und Trigger per CloudFormation im Lab-Konto.
 # Aufruf: bash scripts/init.sh [--config DATEI]
-# Erstellt mit Codex am 09.12.2026, mit Claude nach Bash übertragen.
+# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
+# Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
+# Quellen: https://docs.aws.amazon.com/cli/latest/reference/cloudformation/create-stack.html
+#          https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html
 
 source "$(dirname "$0")/common.sh"
 

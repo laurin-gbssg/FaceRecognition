@@ -1,6 +1,10 @@
-// FaceRecognition – erstellt mit Codex am 09.12.2026.
-// Menschliche Prüfung und tatsächliche Projektbeiträge siehe docs/ki-nutzung.md.
-// AWS-Quellen und Annahmen zur Ausführungsrolle siehe docs/architektur.md.
+// FaceRecognition – Lambda-Funktion: analysiert Fotos aus dem In-Bucket mit Rekognition.
+// Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026 · erstellt mit Codex (siehe docs/ki-nutzung.md)
+// Quellen:
+//   https://docs.aws.amazon.com/rekognition/latest/dg/celebrities.html
+//   https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
+//   https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html
+//   https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html
 'use strict';
 
 const { createHash } = require('node:crypto');

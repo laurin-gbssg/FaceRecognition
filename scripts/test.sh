@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Lädt ein Bild in den In-Bucket und wartet auf das passende Ergebnis im Out-Bucket.
 # Aufruf: bash scripts/test.sh [BILD] [--config DATEI] [--timeout SEKUNDEN] [--output-dir ORDNER]
-# Erstellt mit Codex am 09.12.2026, mit Claude nach Bash übertragen.
+# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
+# Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
+# Quellen: https://docs.aws.amazon.com/cli/latest/reference/s3api/put-object.html
+#          https://docs.aws.amazon.com/cli/latest/reference/s3api/get-object.html
 
 source "$(dirname "$0")/common.sh"
 

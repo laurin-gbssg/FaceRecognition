@@ -1,5 +1,7 @@
 # Gemeinsame Funktionen für init.sh und test.sh (wird mit "source" geladen).
-# Erstellt mit Codex am 09.12.2026, mit Claude nach Bash übertragen.
+# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
+# Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
+# Quelle: https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-using.html
 
 set -u -o pipefail                     # Ungesetzte Variablen und Pipe-Fehler erkennen
 

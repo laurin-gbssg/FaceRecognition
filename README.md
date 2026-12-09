@@ -4,9 +4,10 @@ Im GBS-Modul 346 «Cloudlösungen konzipieren und realisieren» soll ein Fotoupl
 
 ## Inbetriebnahme
 
-Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git, Bash, `jq` (unter Ubuntu: `sudo apt install jq`) und AWS CLI v2. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
+Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git und AWS CLI v2. Die Skripte lesen JSON mit `jq`, das der erste Befehl installiert. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
 
 ```bash
+sudo apt install -y jq
 git clone https://github.com/laurin-gbssg/FaceRecognition.git
 cd FaceRecognition
 aws sts get-caller-identity --region us-east-1
