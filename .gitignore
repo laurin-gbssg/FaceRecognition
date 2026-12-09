@@ -1,0 +1,10 @@
+/.env*
+/config/*.local.json
+/.aws/
+/results/
+/images-local/
+__pycache__/
+node_modules/
+*.zip
+*.pem
+*.key

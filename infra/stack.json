@@ -1,0 +1,178 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GBS Modul 346 FaceRecognition",
+  "Parameters": {
+    "Runtime": {
+      "Type": "String"
+    },
+    "LambdaRoleArn": {
+      "Type": "String"
+    },
+    "InBucketName": {
+      "Type": "String"
+    },
+    "OutBucketName": {
+      "Type": "String"
+    },
+    "FunctionName": {
+      "Type": "String"
+    },
+    "Mode": {
+      "Type": "String",
+      "AllowedValues": [
+        "smoke"
+      ]
+    }
+  },
+  "Resources": {
+    "InBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DependsOn": "InvokeFromInBucket",
+      "Properties": {
+        "BucketName": {
+          "Ref": "InBucketName"
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "NotificationConfiguration": {
+          "LambdaConfigurations": [
+            {
+              "Event": "s3:ObjectCreated:*",
+              "Function": {
+                "Fn::GetAtt": [
+                  "AnalyseFunction",
+                  "Arn"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "OutBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": {
+          "Ref": "OutBucketName"
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true
+        },
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "AnalyseFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "FunctionName"
+        },
+        "Handler": "index.handler",
+        "Runtime": {
+          "Ref": "Runtime"
+        },
+        "Role": {
+          "Ref": "LambdaRoleArn"
+        },
+        "Timeout": 90,
+        "LoggingConfig": {
+          "LogFormat": "Text"
+        },
+        "Code": {
+          "ZipFile": ""
+        },
+        "Environment": {
+          "Variables": {
+            "IN_BUCKET": {
+              "Ref": "InBucketName"
+            },
+            "OUT_BUCKET": {
+              "Ref": "OutBucket"
+            }
+          }
+        }
+      }
+    },
+    "InvokeFromInBucket": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "AnalyseFunction"
+        },
+        "Principal": "s3.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:s3:::${InBucketName}"
+        },
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "InBucketName": {
+      "Value": {
+        "Ref": "InBucket"
+      }
+    },
+    "OutBucketName": {
+      "Value": {
+        "Ref": "OutBucket"
+      }
+    },
+    "FunctionName": {
+      "Value": {
+        "Ref": "AnalyseFunction"
+      }
+    },
+    "Mode": {
+      "Value": {
+        "Ref": "Mode"
+      }
+    },
+    "Runtime": {
+      "Value": {
+        "Ref": "Runtime"
+      }
+    }
+  }
+}

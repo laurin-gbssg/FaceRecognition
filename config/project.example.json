@@ -1,0 +1,9 @@
+{
+  "region": "REGION-AUS-DEM-LAB",
+  "runtime": "NODEJS-RUNTIME-AUS-DEM-LAB",
+  "lambda_role_arn": "ARN-DER-TATSAECHLICHEN-LAMBDA-ROLLE",
+  "stack_name": "gbs-fr-team-a",
+  "in_bucket": "gbs-fr-team-a-eigenes-kuerzel-in",
+  "out_bucket": "gbs-fr-team-a-eigenes-kuerzel-out",
+  "function_name": "gbs-fr-team-a-analyse"
+}
