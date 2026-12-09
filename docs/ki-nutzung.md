@@ -17,3 +17,5 @@ Bei einer Komponente ohne KI setzt die Gruppe nach Prüfung den Vermerk «Keine 
 Am 9. Dezember 2026 führte ein Projektmitglied am Terminalkonto `laurin` den Lauf [TEAM-01](tests.md#team-01--einzelporträt-jeff-bezos) selbst aus und lieferte den Terminal-Screenshot. Codex verglich die Ausgabe mit der lokal heruntergeladenen JSON-Datei und formulierte den Protokolleintrag.
 
 Laurin führte am gleichen Tag auch [TEAM-02](tests.md#team-02--nulltreffer) selbst aus und lieferte das Originalbild der Terminalausgabe. Codex glich den Screenshot mit dem S3-Schlüssel und der lokal heruntergeladenen JSON-Datei ab und formulierte den Testeintrag. Screenshot und JSON wurden bytegleich übernommen.
+
+Laurin lieferte den Terminal-Screenshot für [TEAM-03](tests.md#team-03--mehrpersonenbild) aus dem Terminalkonto `laurin`. Codex verglich Lauf-ID, S3-Ergebnisschlüssel, Treffer und `MatchConfidence` mit der lokalen JSON-Datei und ergänzte den Protokolleintrag. Screenshot und JSON wurden bytegleich übernommen.

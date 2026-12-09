@@ -46,18 +46,6 @@ Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohn
 
 Ergänzt die unabhängige A1/A4-Probe unter «Installation und Wiederholung». Haltet in einem Eintrag Person, Datum mit Zeitzone, Commit, Region und ausgeführte Befehle fest. Notiert die Status und Namen der beiden Init-Aufrufe, beide Lauf-IDs und JSON-Pfade sowie allfällige Stolperstellen, Korrekturen und Nachprüfungen. Verlinkt die tatsächliche Terminalausgabe oder Screenshots.
 
-### Offene Testfälle
-
-| Test | Soll |
-|---|---|
-| TEAM-03 · Mehrpersonenbild | Jeff Bezos und Lauren Sánchez mit `MatchConfidence` sowie eine eigene JSON-Datei. Die frühere AWS-Antwort verwendete «Laura Sánchez». |
-
-Lasst den vollständigen Lauf im Terminal sichtbar.
-
-```bash
-date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
-```
-
 Kopiert diese Felder pro neuem Lauf unter «Gruppenläufe». Verlinkt den Screenshot unter `docs/nachweise/` direkt beim jeweiligen Ergebnis. Schreibt im Begleittext, was die Ausgabe belegt. Öffnet danach die gerenderte Seite auf GitHub und die A4-Druckvorschau. Befehl, Lauf-ID und Treffer oder Nulltreffer-Meldung müssen lesbar sein.
 
 | Feld | Eintrag |
@@ -101,3 +89,17 @@ Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die d
 ![Terminal-Screenshot von TEAM-02 mit Befehl, Zeitpunkt, Commit, Lauf-ID, Nulltreffer-Meldung und JSON-Pfad](nachweise/team-02-nulltreffer.png)
 
 *TEAM-02 zeigt die erfolgreiche Nulltreffer-Meldung. Die Lauf-ID ordnet die JSON-Datei dem Upload eindeutig zu.*
+
+### TEAM-03 · Mehrpersonenbild
+
+| Feld | Nachweis |
+|---|---|
+| Testperson und Rahmen | Terminalkonto `laurin`, Screenshot von Laurin, 9. Dezember 2026, 11:20:26 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit [`52f3e4e`](https://github.com/laurin-gbssg/FaceRecognition/commit/52f3e4e4a261321c7ddbb83bd2e9dc5e5c087f7f). |
+| Eingabe und Ablauf | [Mehrpersonenbild und CC-BY-2.0-Nutzung](#testbilder). Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg`. Lauf-ID `91ae3ed0642e44859586340269cbfcd4`. |
+| Soll | Jeff Bezos und Lauren Sánchez mit `MatchConfidence` und einer eigenen JSON-Datei. Im früheren Lauf E2E-05 lieferte Rekognition für Lauren die Namensform «Laura Sánchez». |
+| Ist | Jeff Bezos mit `99.99857330322266 %` und «Laura Sánchez» mit `99.8359375 %`. `results/91ae3ed0642e44859586340269cbfcd4.json` enthält beide Treffer und ein nicht zugeordnetes Gesicht in `UnrecognizedFaces`. [Heruntergeladene Analyseantwort](nachweise/team-03-mehrpersonen.json) |
+| Ergebnis und Massnahme | Bestanden. Beide erwarteten Personen sind in der JSON-Datei und der Terminalausgabe vorhanden. Die AWS-Namensform bleibt erhalten und ist hier dokumentiert. |
+
+![Terminal-Screenshot von TEAM-03 mit Befehl, Zeitpunkt, Commit, Lauf-ID, zwei Namen mit MatchConfidence und JSON-Pfad](nachweise/team-03-mehrpersonen.png)
+
+*TEAM-03 zeigt zwei Treffer mit den Werten aus der zum Upload gehörenden JSON-Datei.*
