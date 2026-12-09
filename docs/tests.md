@@ -46,14 +46,21 @@ Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohn
 
 Ergänzt die unabhängige A1/A4-Probe unter «Installation und Wiederholung». Haltet in einem Eintrag Person, Datum mit Zeitzone, Commit, Region und ausgeführte Befehle fest. Notiert die Status und Namen der beiden Init-Aufrufe, beide Lauf-IDs und JSON-Pfade sowie allfällige Stolperstellen, Korrekturen und Nachprüfungen. Verlinkt die tatsächliche Terminalausgabe oder Screenshots.
 
-Für die zwei offenen Fälle führt je einen Befehl aus dem Repository aus. Das Soll ist eine lesbare JSON-Datei je Upload mit den in der README beschriebenen Treffern.
+### Offene Testfälle
+
+| Test | Soll |
+|---|---|
+| TEAM-02 · Nulltreffer | Klare Nulltreffer-Meldung, eigene JSON-Datei und leere Liste `CelebrityFaces`. |
+| TEAM-03 · Mehrpersonenbild | Jeff Bezos und Lauren Sánchez mit `MatchConfidence` sowie eine eigene JSON-Datei. Die frühere AWS-Antwort verwendete «Laura Sánchez». |
+
+Führt die Befehle einzeln aus und lasst jeweils den vollständigen Lauf im Terminal sichtbar.
 
 ```bash
 date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png
 date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
 ```
 
-Kopiert diese Felder pro neuem Lauf unter «Gruppenläufe». Ergänzt sie anhand der Terminalausgabe und verlinkt den passenden Screenshot unter `docs/nachweise/`.
+Kopiert diese Felder pro neuem Lauf unter «Gruppenläufe». Verlinkt den Screenshot unter `docs/nachweise/` direkt beim jeweiligen Ergebnis. Schreibt im Begleittext, was die Ausgabe belegt. Öffnet danach die gerenderte Seite auf GitHub und die A4-Druckvorschau. Befehl, Lauf-ID und Treffer oder Nulltreffer-Meldung müssen lesbar sein.
 
 | Feld | Eintrag |
 |---|---|
@@ -80,3 +87,5 @@ Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die d
 | Ergebnis und Massnahme | Bestanden. Das Bild als Einzelporträt-Kontrollfall behalten. |
 
 ![Echter Terminal-Screenshot von TEAM-01 mit Befehl, Zeitpunkt, Commit, Lauf-ID und Ergebnis](nachweise/team-01-jeff-bezos.png)
+
+*TEAM-01 zeigt die Übereinstimmung von Testlauf und Ergebnis. Die Lauf-ID steht im Upload-Schlüssel und im Namen der lokalen JSON-Datei.*
