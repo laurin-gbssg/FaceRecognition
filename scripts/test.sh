@@ -1,161 +1,95 @@
 #!/usr/bin/env bash
-# Lädt ein Bild hoch und prüft die genau diesem S3-Upload zugehörige Antwort.
-#
+# Lädt ein Bild in den In-Bucket und wartet auf das passende Ergebnis im Out-Bucket.
+# Aufruf: bash scripts/test.sh [BILD] [--config DATEI] [--timeout SEKUNDEN] [--output-dir ORDNER]
 # Erstellt mit Codex am 09.12.2026, mit Claude nach Bash übertragen.
-# Quellen und Projektbeiträge siehe docs/.
 
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$(dirname "$0")/common.sh"
 
-USAGE="usage: $(basename "$0") [-h] [--config CONFIG] [--timeout TIMEOUT] [--output-dir OUTPUT_DIR] [image]"
-
-# Bestimmt den Content-Type anhand der Dateisignatur. Ergebnis in CONTENT_TYPE.
-image_type() {
-    local path=$1 marker
-    [[ -f $path ]] || die "Bilddatei fehlt: $path"
-    marker=$(od -An -N8 -tx1 -- "$path" | tr -d ' \n') || die "Bilddatei nicht lesbar: $path"
-    if [[ $marker == 89504e470d0a1a0a ]]; then
-        CONTENT_TYPE='image/png'
-    elif [[ $marker == ffd8ff* ]]; then
-        CONTENT_TYPE='image/jpeg'
-    else
-        die 'Die Datei beginnt weder mit einer PNG- noch mit einer JPEG-Signatur.'
-    fi
-}
-
-# wait_for_result BUCKET KEY ZIELDATEI TIMEOUT
-# Rückgabe 1 mit Meldung in WAIT_ERR, wenn kein Ergebnis ankommt.
-wait_for_result() {
-    local bucket=$1 key=$2 path=$3 limit=$4
-    local deadline=$((SECONDS + limit)) remaining
-    while (( (remaining = deadline - SECONDS) > 0 )); do
-        if aws_run --timeout "$remaining" s3api get-object --bucket "$bucket" --key "$key" \
-                --expected-bucket-owner "$ACCOUNT" "$path"; then
-            return 0
-        fi
-        if [[ $AWS_CODE != NoSuchKey ]]; then
-            WAIT_ERR=$AWS_ERR
-            return 1
-        fi
-        remaining=$((deadline - SECONDS))
-        (( remaining > 0 )) && sleep $(( remaining < 3 ? remaining : 3 ))
-    done
-    WAIT_ERR="Kein Ergebnis innert $limit Sekunden: s3://$bucket/$key"
-    return 1
-}
-
-# Prüft das Ergebnis-JSON und gibt die Treffer aus.
-validate_result() {
-    local path=$1 verdict
-    verdict=$(jq -r '
-        if type != "object" or (.CelebrityFaces | type) != "array"
-           or (.UnrecognizedFaces | type) != "array" then "lists"
-        elif any(.UnrecognizedFaces[]; type != "object") then "unrecognized"
-        else first(.CelebrityFaces[]
-                   | if type != "object" then "celebrity"
-                     elif (.Name | type) != "string" or (.Name | test("^\\s*$"))
-                          or (.MatchConfidence | type) != "number"
-                          or (.MatchConfidence < 0 or .MatchConfidence > 100) then "match"
-                     else empty end) // "ok"
-        end' "$path" 2>/dev/null) || die "Ergebnisdatei enthält kein gültiges JSON: $path"
-    case $verdict in
-        ok) ;;
-        lists) die 'Das JSON enthält keine gültigen Ergebnislisten von RecognizeCelebrities.' ;;
-        unrecognized) die 'Ungültiger Eintrag in UnrecognizedFaces.' ;;
-        celebrity) die 'Ungültiger Eintrag in CelebrityFaces.' ;;
-        *) die 'Ungültiger Name oder MatchConfidence in CelebrityFaces.' ;;
+# --- Argumente lesen (mit Standardwerten) -----------------------------------
+IMAGE="$ROOT/testbilder/jeff-bezos.jpg"
+CONFIG=$DEFAULT_CONFIG
+TIMEOUT=180
+OUTPUT_DIR="$ROOT/results"
+while (( $# )); do
+    case $1 in
+        --config)     CONFIG=${2:?--config braucht einen Dateipfad}; shift 2 ;;
+        --timeout)    TIMEOUT=${2:?--timeout braucht Sekunden}; shift 2 ;;
+        --output-dir) OUTPUT_DIR=${2:?--output-dir braucht einen Ordner}; shift 2 ;;
+        -*)           die "Unbekannte Option: $1" ;;
+        *)            IMAGE=$1; shift ;;
     esac
-}
+done
+[[ $TIMEOUT =~ ^[0-9]+$ ]] && (( TIMEOUT >= 1 )) || die '--timeout braucht einen positiven Sekundenwert.'
 
-main() {
-    local image="$ROOT/testbilder/jeff-bezos.jpg" image_set=0
-    local config=$DEFAULT_CONFIG timeout=180 output_dir="$ROOT/results"
-    while (( $# )); do
-        case $1 in
-            -h|--help)
-                printf '%s\n\nLädt ein Bild hoch und prüft die genau diesem S3-Upload zugehörige Antwort.\n\npositional arguments:\n  image                    Bilddatei (Standard: testbilder/jeff-bezos.jpg)\n\noptions:\n  -h, --help               show this help message and exit\n  --config CONFIG\n  --timeout TIMEOUT        Wartezeit auf die JSON-Datei in Sekunden\n  --output-dir OUTPUT_DIR\n' "$USAGE"
-                exit 0 ;;
-            --config|--timeout|--output-dir)
-                (( $# >= 2 )) || usage_error "argument $1: expected one argument"
-                case $1 in
-                    --config) config=$2 ;;
-                    --timeout) timeout=$2 ;;
-                    --output-dir) output_dir=$2 ;;
-                esac
-                shift 2 ;;
-            --config=*) config=${1#*=}; shift ;;
-            --timeout=*) timeout=${1#*=}; shift ;;
-            --output-dir=*) output_dir=${1#*=}; shift ;;
-            --) shift; (( $# )) && { image=$1; image_set=1; shift; } ;;
-            -?*) usage_error "unrecognized arguments: $1" ;;
-            *)
-                (( image_set )) && usage_error "unrecognized arguments: $1"
-                image=$1
-                image_set=1
-                shift ;;
-        esac
-    done
-    (( $# == 0 )) || usage_error "unrecognized arguments: $*"
-    [[ $timeout =~ ^[[:space:]]*[+-]?[0-9]+[[:space:]]*$ ]] ||
-        usage_error "argument --timeout: invalid int value: '$timeout'"
-    timeout=${timeout//[[:space:]+]/}
-    if [[ $timeout == -* ]]; then
-        timeout=$(( -10#${timeout#-} ))
-    else
-        timeout=$(( 10#$timeout ))
-    fi
-    (( timeout >= 1 )) || die '--timeout braucht einen positiven Sekundenwert.'
-    require_tools
+# --- 1. Bildtyp an den ersten Bytes erkennen --------------------------------
+[[ -f $IMAGE ]] || die "Bilddatei fehlt: $IMAGE"
+MAGIC=$(od -An -N8 -tx1 "$IMAGE" | tr -d ' \n')      # erste 8 Bytes als Hex
+case $MAGIC in
+    89504e470d0a1a0a) CONTENT_TYPE=image/png ;;
+    ffd8ff*)          CONTENT_TYPE=image/jpeg ;;
+    *) die 'Die Datei beginnt weder mit einer PNG- noch mit einer JPEG-Signatur.' ;;
+esac
 
-    image_type "$image"
-    load_config "$config"
-    aws_init "$CFG_region"
-    aws_identity
-    local in_bucket=$CFG_in_bucket out_bucket=$CFG_out_bucket
-    aws_stack "$CFG_stack_name"
-    local expected stack_status stack_role
-    expected=$(jq -nc --arg in "$in_bucket" --arg out "$out_bucket" --arg fn "$CFG_function_name" \
-        --arg rt "$CFG_runtime" '{InBucketName: $in, OutBucketName: $out, FunctionName: $fn, Runtime: $rt}')
-    stack_status=$(jq -r '.StackStatus' <<<"$STACK_JSON")
-    stack_role=$(jq -r '[.Parameters // [] | .[] | select(.ParameterKey == "LambdaRoleArn")
-                        | .ParameterValue][0] // ""' <<<"$STACK_JSON")
-    if ! in_list "$stack_status" "${STACK_READY[@]}" ||
-       ! jq -e --argjson expected "$expected" '. == $expected' <<<"$(stack_outputs "$STACK_JSON")" >/dev/null ||
-       [[ $stack_role != "$CFG_lambda_role_arn" ]]; then
-        die 'Stack passt nicht zum aktuellen Init-Skript oder zur Konfiguration. Init erneut ausführen.'
-    fi
+# --- 2. Konfiguration, Anmeldung und Stack prüfen ---------------------------
+load_config "$CONFIG"
+check_identity
+read_stack "$STACK"
+[[ -n $STACK_JSON ]] || die "Stack $STACK fehlt. Zuerst bash scripts/init.sh ausführen."
 
-    local run_id input_key result_key
-    run_id=$(new_run_id)
-    input_key="uploads/$run_id/$(basename -- "$image")"
-    local byte_length
-    byte_length=$(LC_ALL=C; printf '%s' "${#input_key}")
-    (( byte_length <= 1024 )) ||
-        die 'Der S3-Schlüssel ist länger als 1024 Bytes. Verwendet einen kürzeren Dateinamen.'
-    result_key="results/$(sha256_hex "$input_key").json"
-    printf 'Lauf-ID: %s\nEingabe: s3://%s/%s\n' "$run_id" "$in_bucket" "$input_key"
-    mkdir -p -- "$output_dir" || die "Ausgabeverzeichnis nicht erstellbar: $output_dir"
-    echo "Erwartetes Ergebnis: s3://$out_bucket/$result_key"
-    aws_must s3api put-object --bucket "$in_bucket" --key "$input_key" \
-        --expected-bucket-owner "$ACCOUNT" --if-none-match '*' \
-        --content-type "$CONTENT_TYPE" --body "$(realpath -- "$image")"
+# Stack muss fertig sein und genau zu unserer Konfiguration passen.
+STATUS=$(stack_field .StackStatus)
+ACTUAL=$(stack_field '([.Outputs[] | {(.OutputKey): .OutputValue}] | add) as $o
+    | ([.Parameters[] | {(.ParameterKey): .ParameterValue}] | add) as $p
+    | "\($o.InBucketName) \($o.OutBucketName) \($o.FunctionName) \($o.Runtime) \($p.LambdaRoleArn)"')
+if [[ " $STACK_READY " != *" $STATUS "* || $ACTUAL != "$IN_BUCKET $OUT_BUCKET $FUNCTION $RUNTIME $ROLE_ARN" ]]; then
+    die 'Stack passt nicht zum aktuellen Init-Skript oder zur Konfiguration. Init erneut ausführen.'
+fi
 
-    local log_group="/aws/lambda/$CFG_function_name"
-    local destination="$output_dir/$run_id.json" temp download
-    temp=$(mktemp -d "$output_dir/download-XXXXXXXX") || die "Temporäres Verzeichnis in $output_dir nicht erstellbar."
-    CLEANUP_DIRS+=("$temp")
-    download="$temp/result.json"
-    if ! wait_for_result "$out_bucket" "$result_key" "$download" "$timeout"; then
-        die "$WAIT_ERR"$'\n'"Lambda-Logs für diesen Upload prüfen: $(diagnostic_command logs tail "$log_group" --since 15m)"
-    fi
-    validate_result "$download"
-    mv -f -- "$download" "$destination" || die "Ergebnis nicht nach $destination verschiebbar."
+# --- 3. Schlüssel festlegen -------------------------------------------------
+# Eine Zufalls-ID pro Lauf macht jeden Upload eindeutig.
+RUN_ID=$(tr -d - </proc/sys/kernel/random/uuid)
+INPUT_KEY="uploads/$RUN_ID/$(basename "$IMAGE")"
+(( $(printf '%s' "$INPUT_KEY" | wc -c) <= 1024 )) ||
+    die 'Der S3-Schlüssel ist länger als 1024 Bytes. Verwendet einen kürzeren Dateinamen.'
+# Die Lambda-Funktion berechnet denselben SHA-256-Hash (siehe lambda/index.js).
+RESULT_KEY="results/$(printf '%s' "$INPUT_KEY" | sha256sum | cut -d' ' -f1).json"
 
-    if jq -e '.CelebrityFaces | length == 0' "$destination" >/dev/null; then
-        echo 'Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.'
-    else
-        jq -r '.CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%"' "$destination"
-    fi
-    echo "JSON-Datei: $(realpath -- "$destination")"
-}
+echo "Lauf-ID: $RUN_ID"
+echo "Eingabe: s3://$IN_BUCKET/$INPUT_KEY"
+echo "Erwartetes Ergebnis: s3://$OUT_BUCKET/$RESULT_KEY"
 
-main "$@"
+# --- 4. Bild hochladen (löst die Lambda-Funktion aus) -----------------------
+# --if-none-match '*' verhindert, dass ein vorhandenes Objekt überschrieben wird.
+aws_must s3api put-object --bucket "$IN_BUCKET" --key "$INPUT_KEY" --expected-bucket-owner "$ACCOUNT" \
+    --if-none-match '*' --content-type "$CONTENT_TYPE" --body "$IMAGE"
+
+# --- 5. Auf das Ergebnis warten (alle 3 Sekunden nachsehen) -----------------
+mkdir -p "$OUTPUT_DIR"
+RESULT="$OUTPUT_DIR/$RUN_ID.json"
+LOG_HINT="Lambda-Logs für diesen Upload prüfen: aws logs tail /aws/lambda/$FUNCTION --since 15m --region $REGION"
+END=$((SECONDS + TIMEOUT))
+until aws_run s3api get-object --bucket "$OUT_BUCKET" --key "$RESULT_KEY" \
+          --expected-bucket-owner "$ACCOUNT" "$TMP/result.json"; do
+    # NoSuchKey heisst: Lambda ist noch nicht fertig. Alles andere ist ein echter Fehler.
+    [[ $CODE == NoSuchKey ]] || die "$ERR"$'\n'"$LOG_HINT"
+    (( SECONDS < END )) ||
+        die "Kein Ergebnis innert $TIMEOUT Sekunden: s3://$OUT_BUCKET/$RESULT_KEY"$'\n'"$LOG_HINT"
+    sleep 3
+done
+
+# --- 6. Ergebnis prüfen und anzeigen ----------------------------------------
+# Erwartet: zwei Listen; jeder Treffer hat einen Namen und MatchConfidence von 0 bis 100.
+jq -e '(.CelebrityFaces | type == "array") and (.UnrecognizedFaces | type == "array")
+       and all(.UnrecognizedFaces[]; type == "object")
+       and all(.CelebrityFaces[]; type == "object"
+               and (.Name | type == "string" and test("\\S"))
+               and (.MatchConfidence | type == "number" and . >= 0 and . <= 100))' \
+    "$TMP/result.json" >/dev/null 2>&1 || die 'Das JSON enthält keine gültige Antwort von RecognizeCelebrities.'
+mv "$TMP/result.json" "$RESULT"
+
+if jq -e '.CelebrityFaces == []' "$RESULT" >/dev/null; then
+    echo 'Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.'
+else
+    jq -r '.CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%"' "$RESULT"
+fi
+echo "JSON-Datei: $(realpath "$RESULT")"

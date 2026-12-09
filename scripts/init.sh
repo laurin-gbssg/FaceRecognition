@@ -1,197 +1,140 @@
 #!/usr/bin/env bash
-# Installiert beide Buckets, Lambda und Trigger im angegebenen Lab-Konto.
-#
+# Installiert beide Buckets, Lambda und Trigger per CloudFormation im Lab-Konto.
+# Aufruf: bash scripts/init.sh [--config DATEI]
 # Erstellt mit Codex am 09.12.2026, mit Claude nach Bash übertragen.
-# CloudFormation-Quellen siehe docs/architektur.md.
 
-source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$(dirname "$0")/common.sh"
 
-USAGE="usage: $(basename "$0") [-h] [--config CONFIG]"
+# --- Argumente lesen --------------------------------------------------------
+CONFIG=$DEFAULT_CONFIG
+while (( $# )); do
+    case $1 in
+        --config) CONFIG=${2:?--config braucht einen Dateipfad}; shift 2 ;;
+        *) die "Unbekanntes Argument: $1" ;;
+    esac
+done
 
-# Erstellt beim ersten Start eine lokale Konfiguration für die LabRole.
-create_lab_config() {
-    local example="$ROOT/config/project.example.json" region role prefix
-    region=$(jq -r '.region' "$example") || die "$example enthält kein gültiges JSON."
-    aws_init "$region"
+# --- 1. Beim ersten Start die lokale Konfiguration erstellen ----------------
+if [[ $CONFIG == "$DEFAULT_CONFIG" && ! -e $CONFIG ]]; then
+    EXAMPLE="$ROOT/config/project.example.json"
+    REGION=$(jq -r .region "$EXAMPLE")
+
+    # ARN der vorhandenen LabRole auslesen.
     if ! aws_run iam get-role --role-name LabRole; then
-        if in_list "$AWS_CODE" AccessDenied AccessDeniedException NoSuchEntity; then
-            die "$AWS_ERR"$'\n''Tragt die Rolle manuell in config/project.local.json ein. Siehe README.md.'
-        fi
-        die "$AWS_ERR"
+        die "$ERR"$'\n''Tragt die Rolle manuell in config/project.local.json ein. Siehe README.md.'
     fi
-    role=$(jq -r '.Role.Arn' <<<"$AWS_OUT")
-    # Die Rollen-ARN enthält das Konto. So verwendet ein frischer Klon im
-    # selben Lab dieselben Namen, ohne die Kontonummer im Namen offenzulegen.
-    prefix="gbs-fr-$(sha256_hex "$role" | cut -c1-12)"
-    # Erst die fertige Datei verlinken. Ein gleichzeitiger Init oder eine
-    # vorhandene manuelle Konfiguration behält dadurch seine Einstellungen.
-    local temp draft
-    temp=$(mktemp -d "$(dirname "$DEFAULT_CONFIG")/.init-XXXXXXXX") || die 'Temporäres Verzeichnis nicht erstellbar.'
-    CLEANUP_DIRS+=("$temp")
-    draft="$temp/$(basename "$DEFAULT_CONFIG")"
-    jq --arg role "$role" --arg prefix "$prefix" '
-        .lambda_role_arn = $role
-        | .stack_name = $prefix
-        | .function_name = ($prefix + "-analyse")
-        | .in_bucket = ($prefix + "-in")
-        | .out_bucket = ($prefix + "-out")' "$example" >"$draft" || die "Entwurf $draft nicht schreibbar."
-    local linked=0
-    ln -- "$draft" "$DEFAULT_CONFIG" 2>/dev/null && linked=1
-    rm -rf -- "$temp"
-    if (( linked )); then
+    ROLE=$(jq -r .Role.Arn <<<"$OUT")
+
+    # Namen aus dem Hash der Rollen-ARN: pro Lab-Konto immer gleich,
+    # ohne die Kontonummer selbst zu zeigen.
+    PREFIX="gbs-fr-$(printf '%s' "$ROLE" | sha256sum | cut -c1-12)"
+    jq --arg role "$ROLE" --arg p "$PREFIX" '
+        .lambda_role_arn = $role | .stack_name = $p | .function_name = "\($p)-analyse"
+        | .in_bucket = "\($p)-in" | .out_bucket = "\($p)-out"' "$EXAMPLE" >"$TMP/config.json"
+
+    # "ln" schlägt fehl, wenn die Datei schon existiert (z. B. paralleler Init).
+    # So wird eine vorhandene Konfiguration nie überschrieben.
+    ln "$TMP/config.json" "$CONFIG" 2>/dev/null &&
         echo 'Lokale Konfiguration erstellt: config/project.local.json'
-    elif [[ ! -e $DEFAULT_CONFIG ]]; then
-        die "Konfiguration $DEFAULT_CONFIG nicht erstellbar."
+fi
+
+# --- 2. Konfiguration und Anmeldung prüfen ----------------------------------
+load_config "$CONFIG"
+check_identity
+echo "AWS-Identität geprüft, Zielregion: $REGION"
+
+# Bei Stackfehlern zeigt dieser Befehl die Ursache in den CloudFormation-Ereignissen.
+HINT="Ursache prüfen: aws cloudformation describe-stack-events --stack-name $STACK --max-items 15 --region $REGION"
+
+# --- 3. Vorhandenen Stack prüfen --------------------------------------------
+read_stack "$STACK"
+if [[ -n $STACK_JSON ]]; then
+    STATUS=$(stack_field .StackStatus)
+    [[ " $STACK_READY CREATE_FAILED UPDATE_FAILED " == *" $STATUS "* ]] ||
+        die "Stack $STACK ist in Status $STATUS. Prüft zuerst seine Stack-Ereignisse."
+    # Bucket- und Funktionsnamen lassen sich in einem bestehenden Stack nicht ändern.
+    OLD_NAMES=$(stack_field '[.Parameters[] | {(.ParameterKey): .ParameterValue}] | add
+                             | "\(.InBucketName) \(.OutBucketName) \(.FunctionName)"')
+    [[ $OLD_NAMES == "$IN_BUCKET $OUT_BUCKET $FUNCTION" ]] ||
+        die 'Für andere Komponentennamen braucht es eine separate Konfiguration mit neuem Stacknamen.'
+else
+    # Neuer Stack: Beide Bucketnamen müssen frei sein (404 = existiert nicht).
+    for BUCKET in "$IN_BUCKET" "$OUT_BUCKET"; do
+        if aws_run s3api head-bucket --bucket "$BUCKET" --expected-bucket-owner "$ACCOUNT"; then
+            die "Bucket $BUCKET existiert bereits ausserhalb dieses Stacks. Wählt einen freien Namen."
+        fi
+        [[ $CODE == 404 ]] || die "Bucketname $BUCKET nicht als frei prüfbar: $ERR"
+    done
+fi
+
+# --- 4. Vorlage vorbereiten -------------------------------------------------
+# Der Lambda-Code wird direkt in die Vorlage eingesetzt (Inline-Code).
+jq -cj --rawfile code "$ROOT/lambda/index.js" '.Resources.AnalyseFunction.Properties.Code.ZipFile = $code' \
+    "$ROOT/infra/stack.json" >"$TMP/stack.json"
+(( $(wc -c <"$TMP/stack.json") <= 51200 )) ||
+    die 'CloudFormation-Vorlage überschreitet 51 200 Bytes für TemplateBody.'
+
+# Parameter für die Vorlage (siehe "Parameters" in infra/stack.json).
+PARAMS=$(jq -nc --arg rt "$RUNTIME" --arg role "$ROLE_ARN" --arg in "$IN_BUCKET" \
+              --arg out "$OUT_BUCKET" --arg fn "$FUNCTION" '[
+    {ParameterKey: "Runtime",       ParameterValue: $rt},
+    {ParameterKey: "LambdaRoleArn", ParameterValue: $role},
+    {ParameterKey: "InBucketName",  ParameterValue: $in},
+    {ParameterKey: "OutBucketName", ParameterValue: $out},
+    {ParameterKey: "FunctionName",  ParameterValue: $fn}]')
+
+# Zufälliger Token: so erkennen wir später genau die Ereignisse dieses Aufrufs.
+TOKEN=$(tr -d - </proc/sys/kernel/random/uuid)
+ARGS=(--template-body "file://$TMP/stack.json" --disable-rollback
+      --client-request-token "$TOKEN" --parameters "$PARAMS")
+
+# --- 5. Stack erstellen oder aktualisieren ----------------------------------
+if [[ -n $STACK_JSON ]]; then
+    TARGET=UPDATE_COMPLETE
+    if ! aws_run cloudformation update-stack --stack-name "$(stack_field .StackId)" "${ARGS[@]}"; then
+        # Keine Änderung nötig: Stack ist bereits aktuell.
+        if [[ $ERR == *'No updates are to be performed.'* && " $STACK_READY " == *" $STATUS "* ]]; then
+            echo 'Stack entspricht bereits der Konfiguration.'
+            TARGET=''
+        else
+            echo "$HINT" >&2; die "$ERR"
+        fi
     fi
-}
+else
+    TARGET=CREATE_COMPLETE
+    aws_run cloudformation create-stack --stack-name "$STACK" --tags "Key=Project,Value=$STACK_TAG" "${ARGS[@]}" ||
+        { echo "$HINT" >&2; die "$ERR"; }
+fi
 
-# Setzt den Lambda-Code in die Vorlage ein und schreibt sie nach $1.
-render_template() {
-    local path=$1 size
-    jq -cj --rawfile code "$ROOT/lambda/index.js" \
-        '.Resources.AnalyseFunction.Properties.Code.ZipFile = $code' \
-        "$ROOT/infra/stack.json" >"$path" || die 'CloudFormation-Vorlage nicht erstellbar.'
-    size=$(wc -c <"$path")
-    (( size <= 51200 )) || die 'CloudFormation-Vorlage überschreitet 51 200 Bytes für TemplateBody.'
-}
+# --- 6. Warten, bis CloudFormation fertig ist (max. 15 Minuten) -------------
+if [[ -n $TARGET ]]; then
+    STACK_ID=$(jq -r .StackId <<<"$OUT")
+    LAST=''
+    END=$((SECONDS + 900))
+    while :; do
+        (( SECONDS < END )) || { echo "$HINT" >&2; die 'CloudFormation nach 15 Minuten noch nicht fertig.'; }
+        aws_must cloudformation describe-stack-events --stack-name "$STACK_ID" --no-paginate
+        # Neuestes Ereignis des Stacks selbst, das zu unserem Token gehört.
+        # Ausgabe: "STATUS<Tab>GRUND", oder leer, falls noch keins da ist.
+        EVENT=$(jq -r --arg t "$TOKEN" --arg id "$STACK_ID" 'first(.StackEvents[]
+            | select(.ClientRequestToken == $t and .PhysicalResourceId == $id
+                     and .ResourceType == "AWS::CloudFormation::Stack")
+            | "\(.ResourceStatus)\t\(.ResourceStatusReason // "siehe Stack-Ereignisse")") // ""' <<<"$OUT")
+        IFS=$'\t' read -r STATUS REASON <<<"$EVENT"
+        [[ -n $STATUS && $STATUS != "$LAST" ]] && echo "Stack-Status: $STATUS"
+        LAST=$STATUS
 
-# wait_for_stack STACK_ID TOKEN ZIELSTATUS – Ergebnis in STACK_JSON.
-wait_for_stack() {
-    local stack_id=$1 token=$2 final_status=$3
-    local deadline=$((SECONDS + 900)) previous='' event status reason
-    while (( SECONDS < deadline )); do
-        # Der Token grenzt das aktuelle Update von alten Erfolgsmeldungen ab.
-        aws_must cloudformation describe-stack-events --stack-name "$stack_id" --no-paginate
-        event=$(jq -c --arg token "$token" --arg id "$stack_id" '
-            first(.StackEvents[] | select(.ClientRequestToken == $token and .PhysicalResourceId == $id
-                  and .ResourceType == "AWS::CloudFormation::Stack")) // empty' <<<"$AWS_OUT")
-        if [[ -n $event ]]; then
-            status=$(jq -r '.ResourceStatus' <<<"$event")
-            if [[ $status != "$previous" ]]; then
-                echo "Stack-Status: $status"
-                previous=$status
-            fi
-            if [[ $status == "$final_status" ]]; then
-                aws_stack "$stack_id"
-                [[ $(jq -r '.StackStatus' <<<"$STACK_JSON") == "$final_status" ]] && return 0
-            elif [[ $status != *_IN_PROGRESS ]]; then
-                reason=$(jq -r '.ResourceStatusReason // "siehe Stack-Ereignisse"' <<<"$event")
-                die "CloudFormation meldet $status: $reason"
-            fi
+        if [[ $STATUS == "$TARGET" ]]; then
+            read_stack "$STACK_ID"
+            [[ $(stack_field .StackStatus) == "$TARGET" ]] && break
+        elif [[ -n $STATUS && $STATUS != *_IN_PROGRESS ]]; then
+            echo "$HINT" >&2
+            die "CloudFormation meldet $STATUS: $REASON"
         fi
         sleep 5
     done
-    die 'CloudFormation nach 15 Minuten noch nicht fertig. Stack-Ereignisse prüfen.'
-}
+fi
 
-check_free_buckets() {
-    # Vor einer Neuanlage darf auch ein gleichnamiger Bucket im eigenen Konto
-    # nicht übernommen werden. Ein 403 kann ein fremder Bucket sein.
-    local name
-    for name in "$CFG_in_bucket" "$CFG_out_bucket"; do
-        if aws_run s3api head-bucket --bucket "$name" --expected-bucket-owner "$ACCOUNT"; then
-            die "Bucket $name existiert bereits ausserhalb dieses Stacks. Wählt einen freien Namen."
-        fi
-        in_list "$AWS_CODE" 404 NotFound NoSuchBucket ||
-            die "Bucketname $name nicht als frei prüfbar: $AWS_ERR"
-    done
-}
-
-# Erstellt oder aktualisiert den Stack. Ergebnis in STACK_JSON.
-install() {
-    local name=$CFG_stack_name status='' i field variable
-    local parameters='[]'
-    for i in "${!PARAMETER_KEYS[@]}"; do
-        variable="CFG_${PARAMETER_FIELDS[i]}"
-        parameters=$(jq -c --arg k "${PARAMETER_KEYS[i]}" --arg v "${!variable}" \
-            '. + [{ParameterKey: $k, ParameterValue: $v}]' <<<"$parameters")
-    done
-
-    aws_stack "$name" allow_missing
-    local existing=$STACK_JSON
-    if [[ -n $existing ]]; then
-        status=$(jq -r '.StackStatus' <<<"$existing")
-        in_list "$status" "${STACK_READY[@]}" CREATE_FAILED UPDATE_FAILED ||
-            die "Stack $name ist in Status $status. Prüft zuerst seine Stack-Ereignisse."
-        for field in InBucketName OutBucketName FunctionName; do
-            if ! jq -e --arg k "$field" --argjson new "$parameters" '
-                    ([.Parameters[] | select(.ParameterKey == $k) | .ParameterValue][0])
-                    == ($new[] | select(.ParameterKey == $k) | .ParameterValue)' <<<"$existing" >/dev/null; then
-                die 'Für andere Komponentennamen braucht es eine separate Konfiguration mit neuem Stacknamen.'
-            fi
-        done
-    else
-        check_free_buckets
-    fi
-
-    local temp template_path token operation target
-    temp=$(mktemp -d "${TMPDIR:-/tmp}/face-recognition-XXXXXXXX") || die 'Temporäres Verzeichnis nicht erstellbar.'
-    CLEANUP_DIRS+=("$temp")
-    template_path="$temp/stack.json"
-    render_template "$template_path"
-    token=$(new_run_id)
-    local -a arguments=(
-        --stack-name "$( [[ -n $existing ]] && jq -r '.StackId' <<<"$existing" || printf '%s' "$name")"
-        --template-body "file://$template_path" --disable-rollback
-        --client-request-token "$token"
-        --parameters "$parameters"
-    )
-    if [[ -n $existing ]]; then
-        operation=update-stack
-        target=UPDATE_COMPLETE
-    else
-        arguments+=(--tags "Key=Project,Value=$STACK_TAG")
-        operation=create-stack
-        target=CREATE_COMPLETE
-    fi
-    if ! aws_run cloudformation "$operation" "${arguments[@]}"; then
-        if [[ -n $existing ]] && in_list "$status" "${STACK_READY[@]}" &&
-           [[ $AWS_CODE == ValidationError && $AWS_ERR == *'No updates are to be performed.'* ]]; then
-            echo 'Stack entspricht bereits der Konfiguration.'
-            STACK_JSON=$existing
-            return 0
-        fi
-        die "$AWS_ERR"
-    fi
-    wait_for_stack "$(jq -r '.StackId' <<<"$AWS_OUT")" "$token" "$target"
-}
-
-main() {
-    local config=$DEFAULT_CONFIG
-    while (( $# )); do
-        case $1 in
-            -h|--help)
-                printf '%s\n\nInstalliert beide Buckets, Lambda und Trigger im angegebenen Lab-Konto.\n\noptions:\n  -h, --help       show this help message and exit\n  --config CONFIG\n' "$USAGE"
-                exit 0 ;;
-            --config)
-                (( $# >= 2 )) || usage_error 'argument --config: expected one argument'
-                config=$2
-                shift 2 ;;
-            --config=*)
-                config=${1#--config=}
-                shift ;;
-            *)
-                usage_error "unrecognized arguments: $*" ;;
-        esac
-    done
-    require_tools
-
-    if [[ ! -e $config && $config == "$DEFAULT_CONFIG" ]]; then
-        create_lab_config
-    fi
-    load_config "$config"
-    aws_init "$CFG_region"
-    aws_identity
-    echo "AWS-Identität geprüft, Zielregion: $CFG_region"
-
-    DIE_HINT="Bei einem fehlgeschlagenen Stack-Vorgang die AWS-Ursache hier prüfen:"$'\n'
-    DIE_HINT+=$(diagnostic_command cloudformation describe-stack-events \
-        --stack-name "$CFG_stack_name" --max-items 15)
-    install
-    DIE_HINT=''
-
-    echo "Stack: $(jq -r '.StackName' <<<"$STACK_JSON") ($(jq -r '.StackStatus' <<<"$STACK_JSON"))"
-    jq -r '.Outputs // [] | .[] | "\(.OutputKey): \(.OutputValue)"' <<<"$STACK_JSON"
-}
-
-main "$@"
+# --- 7. Ergebnis anzeigen ---------------------------------------------------
+echo "Stack: $(stack_field .StackName) ($(stack_field .StackStatus))"
+stack_field '.Outputs[]? | "\(.OutputKey): \(.OutputValue)"'
