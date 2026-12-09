@@ -12,3 +12,5 @@ Codex erstellte und versionierte die technische Fassung und führte die ausgewie
 | Lab-Tests und Fehlersuche | Codex führte Lab-Läufe und den direkten Rekognition-Vergleich aus und verglich JSON, Schlüssel und Lambda-Logs. | CLI-Aufzeichnungen und ausgewählte JSON-Belege versioniert. | Eigene Lab-Läufe mit Namen, Screenshots und Fazits ergänzen. |
 
 Bei einer Komponente ohne KI setzt die Gruppe nach Prüfung den Vermerk «Keine KI verwendet».
+
+Am 9. Dezember 2026 führte ein Projektmitglied am Terminalkonto `laurin` den Lauf [TEAM-01](tests.md#team-01--einzelporträt-jeff-bezos) selbst aus und lieferte den Terminal-Screenshot. Codex verglich die Ausgabe mit der lokal heruntergeladenen JSON-Datei und formulierte den Protokolleintrag.

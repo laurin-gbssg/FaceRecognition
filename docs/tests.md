@@ -39,3 +39,17 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 ## Gruppenläufe erfassen
 
 Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohne mündliche Hilfe. Für A2 dokumentiert die Gruppe mindestens drei eigene End-to-End-Läufe mit je einem direkt im Terminal erstellten Screenshot. Haltet je Lauf Test-ID und Zweck, Testperson, Zeitpunkt mit Zeitzone, Commit, Region, Bildquelle und Nutzung, Befehl, S3-Schlüssel, Soll, Ist, Fazit sowie Massnahme oder Empfehlung fest. Der Screenshot zeigt Befehl und passende Ausgabe. Prüft ihn vor dem Commit auf Zugangsdaten.
+
+## Gruppenläufe
+
+### TEAM-01 · Einzelporträt Jeff Bezos
+
+| Feld | Nachweis |
+|---|---|
+| Testperson und Rahmen | Projektmitglied am Terminalkonto `laurin`, 9. Dezember 2026, 10:35:26 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit `0d035c5`. |
+| Eingabe und Ablauf | `Jeff Bezos Einzelporträt.jpg`, Herkunft und Nutzung gemäss Testbildliste. Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'`. Lauf-ID `72121b0fb0ec4251ab56d966790cfa4b`. |
+| Soll | Jeff Bezos als einziger Treffer mit MatchConfidence und eine passende JSON-Datei. |
+| Ist | Ein Treffer, Jeff Bezos mit `99.99990844726562 %`. Lesbares JSON in `results/72121b0fb0ec4251ab56d966790cfa4b.json`. S3-Objekt `s3://gbs-fr-name-ebbafc191c-out/results/6e2e75e08adbcf3c61bf90f9c53885aa94abf21df715f995d95c879e626582a0.json`. |
+| Ergebnis und Massnahme | Bestanden. Das Bild als Einzelporträt-Kontrollfall behalten. |
+
+![Echter Terminal-Screenshot von TEAM-01 mit Befehl, Zeitpunkt, Commit, Lauf-ID und Ergebnis](nachweise/team-01-jeff-bezos.png)
