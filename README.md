@@ -6,7 +6,7 @@ Die Projektgruppe wendet die im Modul erarbeiteten AWS-Grundlagen auf einen geme
 
 Ein Foto im privaten S3-In-Bucket löst eine JavaScript-Funktion in AWS Lambda aus. Sie analysiert das Foto mit Amazon Rekognition `RecognizeCelebrities` und speichert die vollständige fachliche Antwort als JSON im privaten S3-Out-Bucket. Lambda und Testskript zeigen erkannte Persönlichkeiten mit `MatchConfidence` an.
 
-**Projektstand.** Der offizielle Projektauftrag und alle zehn Rasterkriterien wurden mit der Projektfassung abgeglichen. Die [Abnahmeliste](docs/abnahme.md) verzeichnet die lokalen Prüfungen sowie die offenen Lab-, Gruppen- und Abgabenachweise.
+**Projektstand.** Durchstich, Bildanalyse und Wiederholung wurden im Learner Lab in `us-east-1` mit `nodejs22.x` und `LabRole` ausgeführt. Die [Testprotokolle](docs/tests.md) enthalten tatsächliche Treffer, Fehlzuordnungen und JSON-Belege. Die [Abnahmeliste](docs/abnahme.md) zeigt die offenen Nachweise der Gruppe.
 
 ## Inbetriebnahme ab frischem Checkout
 
@@ -25,14 +25,14 @@ Tragt die Werte der aktuellen Lab-Sitzung in `config/project.local.json` ein. Da
 
 | Einstellung | Wert |
 |---|---|
-| `region` | Im Learner Lab erlaubte Region für CloudFormation, S3, Lambda und Rekognition. |
-| `runtime` | Für das Lab bestätigter Node.js-Bezeichner im Format `nodejsNN.x`. |
-| `lambda_role_arn` | ARN der tatsächlich verfügbaren Lambda-Ausführungsrolle mit Vertrauen für Lambda und den benötigten Rechten. |
+| `region` | Im geprüften Lab `us-east-1`. CloudFormation, S3, Lambda und Rekognition verwenden dieselbe Region. |
+| `runtime` | Im geprüften Lab `nodejs22.x`. |
+| `lambda_role_arn` | ARN der tatsächlichen Lambda-Ausführungsrolle im aktuellen Konto. Im geprüften Lab war das `LabRole`. |
 | `stack_name` | Freier CloudFormation-Stackname im Konto und in dieser Region. Beginnt mit einem Buchstaben. |
 | `in_bucket`, `out_bucket` | Zwei verschiedene Namen im gemeinsamen S3-Namensraum. Das Projekt verwendet 3–63 Kleinbuchstaben, Ziffern und Bindestriche. Beginnt und endet alphanumerisch. Wählt ein eindeutiges Teamkürzel mit Zufallssuffix. |
 | `function_name` | Freier Lambda-Funktionsname mit bis zu 64 Buchstaben, Ziffern, Unterstrichen oder Bindestrichen. |
 
-`aws sts get-caller-identity` mit der gewählten `--region` prüft die aktive Identität. Region, Runtime, `iam:PassRole` und Ausführungsrechte werden erst durch das tatsächliche Deployment und den anschliessenden Lab-Lauf bestätigt. Die [Architektur](docs/architektur.md) beschreibt die drei Berechtigungssichten.
+`aws sts get-caller-identity` mit der gewählten `--region` prüft die aktive Identität. Der Rollen-ARN kann lokal mit `aws iam get-role --role-name LabRole --query Role.Arn --output text` ermittelt werden, wenn das Lab die Abfrage erlaubt. Das tatsächliche Deployment und der anschliessende Lab-Lauf prüfen `iam:PassRole` und die Ausführungsrechte. Die [Architektur](docs/architektur.md) beschreibt die drei Berechtigungssichten.
 
 Legt das zulässig verwendete JPEG oder PNG als `images-local/Porträt Test.jpg` ab oder ersetzt den Pfad im Aufruf. Bildvorschläge und erwartete Resultate stehen im [Testprotokoll](docs/tests.md). Die folgenden Befehle starten den fertigen Dienst aus dem Repository-Wurzelverzeichnis.
 

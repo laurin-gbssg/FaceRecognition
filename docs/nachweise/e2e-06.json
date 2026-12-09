@@ -1,0 +1,100 @@
+{
+  "CelebrityFaces": [
+    {
+      "Urls": [
+        "www.wikidata.org/wiki/Q312556",
+        "www.imdb.com/name/nm1757263"
+      ],
+      "Name": "Jeff Bezos",
+      "Id": "1SK7cR8M",
+      "Face": {
+        "BoundingBox": {
+          "Width": 0.28374284505844116,
+          "Height": 0.3017626404762268,
+          "Left": 0.33240798115730286,
+          "Top": 0.08304126560688019
+        },
+        "Confidence": 99.99942779541016,
+        "Landmarks": [
+          {
+            "Type": "mouthRight",
+            "X": 0.5717228651046753,
+            "Y": 0.30444464087486267
+          },
+          {
+            "Type": "mouthLeft",
+            "X": 0.47426626086235046,
+            "Y": 0.3125438094139099
+          },
+          {
+            "Type": "eyeLeft",
+            "X": 0.439667671918869,
+            "Y": 0.20675328373908997
+          },
+          {
+            "Type": "nose",
+            "X": 0.5384076237678528,
+            "Y": 0.24327589571475983
+          },
+          {
+            "Type": "eyeRight",
+            "X": 0.5571681261062622,
+            "Y": 0.19751963019371033
+          }
+        ],
+        "Pose": {
+          "Roll": -4.533840179443359,
+          "Yaw": 17.344900131225586,
+          "Pitch": 17.00629234313965
+        },
+        "Quality": {
+          "Brightness": 66.29997253417969,
+          "Sharpness": 89.85481262207031
+        },
+        "Emotions": [
+          {
+            "Type": "SURPRISED",
+            "Confidence": 78.71944427490234
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 16.98193359375
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 14.0185546875
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 2.00347900390625
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.3398895263671875
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.21114349365234375
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.1530965268611908
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.06961822509765625
+          }
+        ],
+        "Smile": {
+          "Value": false,
+          "Confidence": 98.91704559326172
+        }
+      },
+      "MatchConfidence": 99.99990844726562,
+      "KnownGender": {
+        "Type": "Male"
+      }
+    }
+  ],
+  "UnrecognizedFaces": []
+}

@@ -1,0 +1,11 @@
+Zeit: 2026-12-09T09:55:00+01:00 (Europe/Zurich)
+Commit: 30c590743bd5155d4c06ae352972a7864e83b927
+Region: us-east-1
+$ aws rekognition recognize-celebrities --image \{\"S3Object\":\ \{\"Bucket\":\ \"gbs-fr-smoke-2db6366529-in\"\,\ \"Name\":\ \"uploads/0df2558973ab4faa905dd2884fdd0bb8/Portr\\u00e4t\ Test.jpg\"\}\} --query CelebrityFaces\[\].\{Name:Name\,MatchConfidence:MatchConfidence\} --output json
+[
+    {
+        "Name": "Rob Nabors",
+        "MatchConfidence": 99.99987030029297
+    }
+]
+Exitcode: 0

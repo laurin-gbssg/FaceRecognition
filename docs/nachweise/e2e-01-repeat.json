@@ -1,0 +1,99 @@
+{
+  "CelebrityFaces": [
+    {
+      "Urls": [
+        "www.wikidata.org/wiki/Q7340410"
+      ],
+      "Name": "Rob Nabors",
+      "Id": "4rr8sP5H",
+      "Face": {
+        "BoundingBox": {
+          "Width": 0.23603343963623047,
+          "Height": 0.27465465664863586,
+          "Left": 0.37437379360198975,
+          "Top": 0.0668511837720871
+        },
+        "Confidence": 99.99982452392578,
+        "Landmarks": [
+          {
+            "Type": "mouthRight",
+            "X": 0.5375649333000183,
+            "Y": 0.2585582137107849
+          },
+          {
+            "Type": "nose",
+            "X": 0.4957813024520874,
+            "Y": 0.21679356694221497
+          },
+          {
+            "Type": "mouthLeft",
+            "X": 0.4497562348842621,
+            "Y": 0.2583830654621124
+          },
+          {
+            "Type": "eyeLeft",
+            "X": 0.4417562186717987,
+            "Y": 0.17152942717075348
+          },
+          {
+            "Type": "eyeRight",
+            "X": 0.5469447374343872,
+            "Y": 0.1717071533203125
+          }
+        ],
+        "Pose": {
+          "Roll": -1.304756760597229,
+          "Yaw": 0.8883166313171387,
+          "Pitch": 3.9132771492004395
+        },
+        "Quality": {
+          "Brightness": 89.60542297363281,
+          "Sharpness": 97.45164489746094
+        },
+        "Emotions": [
+          {
+            "Type": "HAPPY",
+            "Confidence": 100
+          },
+          {
+            "Type": "CALM",
+            "Confidence": 0.004398822784423828
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.0007212162017822266
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.0005910793552175164
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.00037550926208496094
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.00011920928955078125
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.000059604644775390625
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.000008940696716308594
+          }
+        ],
+        "Smile": {
+          "Value": true,
+          "Confidence": 99.98594665527344
+        }
+      },
+      "MatchConfidence": 99.99987030029297,
+      "KnownGender": {
+        "Type": "Male"
+      }
+    }
+  ],
+  "UnrecognizedFaces": []
+}

@@ -1,0 +1,195 @@
+{
+  "CelebrityFaces": [
+    {
+      "Urls": [
+        "www.wikidata.org/wiki/Q312556",
+        "www.imdb.com/name/nm1757263"
+      ],
+      "Name": "Jeff Bezos",
+      "Id": "1SK7cR8M",
+      "Face": {
+        "BoundingBox": {
+          "Width": 0.18769530951976776,
+          "Height": 0.31188979744911194,
+          "Left": 0.31597378849983215,
+          "Top": 0.08916541934013367
+        },
+        "Confidence": 99.99716186523438,
+        "Landmarks": [
+          {
+            "Type": "mouthRight",
+            "X": 0.3802412450313568,
+            "Y": 0.3242019712924957
+          },
+          {
+            "Type": "nose",
+            "X": 0.3143317401409149,
+            "Y": 0.27510207891464233
+          },
+          {
+            "Type": "mouthLeft",
+            "X": 0.36087849736213684,
+            "Y": 0.32524827122688293
+          },
+          {
+            "Type": "eyeLeft",
+            "X": 0.35382694005966187,
+            "Y": 0.21918807923793793
+          },
+          {
+            "Type": "eyeRight",
+            "X": 0.3783044219017029,
+            "Y": 0.2163160890340805
+          }
+        ],
+        "Pose": {
+          "Roll": -5.450018405914307,
+          "Yaw": -70.24795532226562,
+          "Pitch": 1.7692419290542603
+        },
+        "Quality": {
+          "Brightness": 56.40834045410156,
+          "Sharpness": 60.49041748046875
+        },
+        "Emotions": [
+          {
+            "Type": "CALM",
+            "Confidence": 98.88392639160156
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.16450881958007812
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.1360575258731842
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.11175870895385742
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.070953369140625
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 0.06566047668457031
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.03077983856201172
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.0017523765563964844
+          }
+        ],
+        "Smile": {
+          "Value": false,
+          "Confidence": 99.6439208984375
+        }
+      },
+      "MatchConfidence": 99.99127960205078,
+      "KnownGender": {
+        "Type": "Male"
+      }
+    },
+    {
+      "Urls": [
+        "www.wikidata.org/wiki/Q5562914",
+        "www.imdb.com/name/nm0727041"
+      ],
+      "Name": "Gina Riley",
+      "Id": "3VR4lR",
+      "Face": {
+        "BoundingBox": {
+          "Width": 0.13815486431121826,
+          "Height": 0.20553748309612274,
+          "Left": 0.0844189003109932,
+          "Top": 0.28026142716407776
+        },
+        "Confidence": 99.98200225830078,
+        "Landmarks": [
+          {
+            "Type": "mouthRight",
+            "X": 0.13588650524616241,
+            "Y": 0.43123671412467957
+          },
+          {
+            "Type": "nose",
+            "X": 0.0851786807179451,
+            "Y": 0.40177443623542786
+          },
+          {
+            "Type": "mouthLeft",
+            "X": 0.11128836125135422,
+            "Y": 0.4368463158607483
+          },
+          {
+            "Type": "eyeLeft",
+            "X": 0.10108606517314911,
+            "Y": 0.36683571338653564
+          },
+          {
+            "Type": "eyeRight",
+            "X": 0.13115273416042328,
+            "Y": 0.3592589199542999
+          }
+        ],
+        "Pose": {
+          "Roll": -9.662604331970215,
+          "Yaw": -56.772377014160156,
+          "Pitch": -0.1552552580833435
+        },
+        "Quality": {
+          "Brightness": 42.586997985839844,
+          "Sharpness": 20.927310943603516
+        },
+        "Emotions": [
+          {
+            "Type": "CALM",
+            "Confidence": 96.44252014160156
+          },
+          {
+            "Type": "SAD",
+            "Confidence": 1.79290771484375
+          },
+          {
+            "Type": "CONFUSED",
+            "Confidence": 0.15934309363365173
+          },
+          {
+            "Type": "HAPPY",
+            "Confidence": 0.1059214249253273
+          },
+          {
+            "Type": "ANGRY",
+            "Confidence": 0.05393028259277344
+          },
+          {
+            "Type": "DISGUSTED",
+            "Confidence": 0.035643577575683594
+          },
+          {
+            "Type": "SURPRISED",
+            "Confidence": 0.02855062484741211
+          },
+          {
+            "Type": "FEAR",
+            "Confidence": 0.01398324966430664
+          }
+        ],
+        "Smile": {
+          "Value": false,
+          "Confidence": 99.66082000732422
+        }
+      },
+      "MatchConfidence": 75.48396301269531,
+      "KnownGender": {
+        "Type": "Female"
+      }
+    }
+  ],
+  "UnrecognizedFaces": []
+}

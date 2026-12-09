@@ -1,6 +1,6 @@
 # KI-Nutzung pro Komponente
 
-Stand 9. Dezember 2026. Codex erstellte diese Projektfassung. Die Gruppe trägt bei der Übernahme den tatsächlich verwendeten Anteil, eigene Änderungen und belegte Prüfungen ein. Der Stand der Gruppenübernahme ist offen.
+Stand 9. Dezember 2026. Codex erstellte und versionierte diese Projektfassung. Die Lab-Protokolle nennen Codex als ausführenden Agenten. Die Gruppe trägt bei der Übernahme den tatsächlich verwendeten Anteil, eigene Änderungen und belegte menschliche Prüfungen ein. Der Stand der Gruppenübernahme ist offen.
 
 | Komponente und Datei | Tool | Zweck und Umfang der Hilfe | Tatsächlich übernommener Anteil | Eigene Anpassungen und Entscheidungen | Menschliche Prüfung mit Nachweis |
 |---|---|---|---|---|---|
@@ -16,5 +16,6 @@ Stand 9. Dezember 2026. Codex erstellte diese Projektfassung. Die Gruppe trägt 
 | Testplanung · `docs/tests.md` | Codex | Bildvorschläge recherchiert, Soll-Fälle und Nachweisfelder vorbereitet | Offen | Endgültige Bildwahl und Sollwerte offen | Offen |
 | Lokale Prüfung und Fehlersuche · `docs/tests.md` | Codex | Lokale Codeprüfungen und Ersatzantworten für AWS verwendet. Diagnosehinweise dokumentiert. | Offen | Lab-Fehlersuche durch die Gruppe offen | Offen |
 | Auftragsabgleich und GitHub-Einrichtung · `docs/abnahme.md`, Repository | Codex | Offiziellen GBS-Auftrag mit allen zehn Rasterkriterien gelesen. Private Repository-Einrichtung im Schulaccount und Anpassung der Projektfassung an den frühen Durchstich. | Auftragsabgleich in der Abnahmeliste dokumentiert, Übernahme durch die Gruppe offen | Repository-Account `laurin-gbssg` vorgegeben | Offen |
+| Lab-Durchstich, echte Analysetests und Nachweise · `docs/tests.md`, `docs/nachweise/` | Codex | Deployment und Testbefehle auf Wunsch des Projektmitglieds ausgeführt. CLI-Ausgaben, CloudWatch-Ereignisse und JSON verglichen. Browser-Screenshots der aufgezeichneten CLI-Ausgaben erstellt. Fehlzuordnungen im Soll-Ist-Vergleich festgehalten. | Protokolle, Screenshots und Ergebnisse im Repository abgelegt. | Gruppenwiederholung und Entscheidungen offen. | Offen |
 
 «Keine KI verwendet» wird erst nach Bestätigung der Gruppe für die betreffende Komponente eingetragen.

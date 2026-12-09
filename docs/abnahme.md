@@ -22,26 +22,28 @@ Plant regelmässige Commits für echte Änderungen ein. Mögliche Grenzen sind D
 
 | Kriterium | Verlangter Nachweis | Konkreter Dateipfad oder Commit | Status | Noch nötige Handlung |
 |---|---|---|---|---|
-| A1 | Unabhängige Inbetriebnahme ab frischem Checkout allein nach README | [README](../README.md), [LAB-05](tests.md) | Anleitung vorhanden, Lab-Nachweis offen | Eine unabhängige Person wählen. Sie folgt der Anleitung, protokolliert und wiederholt nötige Schritte. |
-| A2 | Drei reale Testfälle mit Screenshots, Ergebnissen, Testperson, Zeitpunkt und Fazit | [E2E-01–03 und Protokoll](tests.md) | Offen | Bilder und Soll festlegen, Läufe durchführen und Screenshots aus jedem Lauf verlinken. |
-| A3 | Funktionierende AWS-Komponenten, Trigger, vollständiges JSON, Rechte und dokumentierter Code | [Lambda](../lambda/index.js), [Stack](../infra/stack.json), [Architektur](architektur.md), [LAB-06](tests.md) | Lokal geprüft, Lab-Nachweis offen | Rolle und Berechtigungen ermitteln, Lambda-Logs und vollständiges Ergebnis derselben Analyse sichern. Tatsächliche Beiträge nachführen. |
-| A4 | Init und Test automatisch, Namen parametriert, beide Skripte wiederholt erfolgreich | [Init](../scripts/init.py), [Test](../scripts/test.py), [Konfiguration](../config/project.example.json), [LAB-02–04](tests.md) | Lokal mit Ersatzantworten geprüft, Lab-Nachweis offen | Beide Skripte wiederholen, Namensänderung und Leerzeichen im Linux-Lauf dokumentieren. |
+| A1 | Unabhängige Inbetriebnahme ab frischem Checkout allein nach README | [README](../README.md), [frische Lab-Neuanlage aus GitHub-Klon](nachweise/renamed-init.txt) | Technische Probe durch Codex belegt. Unabhängige menschliche Probe offen. | Eine unabhängige Person folgt der Anleitung, protokolliert und wiederholt nötige Schritte. |
+| A2 | Drei reale Testfälle mit Screenshots, Ergebnissen, Testperson, Zeitpunkt und Fazit | [Echte Lab-Analysen und Soll-Ist-Vergleiche](tests.md#reale-läufe-im-learner-lab) | Mehrere echte Codex-Läufe mit Screenshot, Zeit und JSON belegt. Teamläufe offen. | Die Gruppe führt ihre End-to-End-Läufe selbst aus und ergänzt ihre Nachweise. |
+| A3 | Funktionierende AWS-Komponenten, Trigger, vollständiges JSON, Rechte und dokumentierter Code | [Lambda](../lambda/index.js), [Stack](../infra/stack.json), [Ressourcenkontrolle](nachweise/ressourcen.md), [Rekognition-JSON](nachweise/e2e-05.json) | Technische Funktion und tatsächliche Lab-Konfiguration belegt. | Team prüft und erklärt die drei Berechtigungssichten und die beobachtete Fehlzuordnung. |
+| A4 | Init und Test automatisch, Namen parametriert, beide Skripte wiederholt erfolgreich | [Init](../scripts/init.py), [Test](../scripts/test.py), [LAB-02–04](tests.md) | Lab-Nachweis für Wiederholung, andere Komponentennamen und einen Bildpfad mit Leerzeichen liegt vor. | Die Gruppe prüft die Läufe und ihre eigenen Skriptaufrufe. |
 | B1 | Beiträge aller drei Mitglieder, Zeitplanung und bei Bedarf Lehrpersonenkontakt | [Drei Doppelstunden](abnahme.md), Commit-IDs offen | Offen | Personen, Zusagen und Reviews eintragen, eigene Commits verlinken, einen erfolgten Kontakt dokumentieren. |
-| B2 | Früher technischer Durchstich und regelmässige echte Commits | [LAB-01](tests.md), Commit-IDs offen | Offen | Durchstich früh im Lab durchführen und tatsächlich entstandene Commits der Entwicklungsphasen verlinken. |
-| C1 | Konsistente Struktur, README, `.gitignore` und relativ erreichbare Dateien | [README](../README.md), [Git-Ausnahmen](../.gitignore), [Git-Dateiattribute](../.gitattributes) | Entwurf vorhanden, frischer Git-Checkout offen | Layout und ignorierte Dateien im Gruppenrepository prüfen. |
-| C2 | Markdown zu Ausgangslage, Architektur, Inbetriebnahme, Tests, Fehlern, Quellen und KI | [README](../README.md), [Architektur](architektur.md), [Tests](tests.md), [KI-Nutzung](ki-nutzung.md) | Entwurf vorhanden, echte Lab-Angaben offen | Tatsächliche Lab-Werte und Ergebnisse ergänzen, Befehle auf Linux und Markdown auf der Git-Plattform prüfen. |
-| C3 | Darstellungen erfüllen alle sieben Rasterpunkte und sind auf A4 lesbar | [Diagramm](diagramme/datenfluss.svg), [Architektur](architektur.md), [Testprotokoll](tests.md) | Diagramm lokal auf A4 geprüft. Screenshots und Gesamtprüfung offen. | Sieben Punkte unten auf tatsächlicher Git-Plattform und für die vollständige Dokumentation in der A4-Druckvorschau abhaken. |
+| B2 | Früher technischer Durchstich und regelmässige echte Commits | [`c871f0f`: Durchstich](https://github.com/laurin-gbssg/FaceRecognition/commit/c871f0f78e9f7fbcbf964f9b13c0e0d03045a691), [Lab-Protokoll](nachweise/durchstich.md), [`e6b92a9`: Erkennung](https://github.com/laurin-gbssg/FaceRecognition/commit/e6b92a953a5fb43f8bfad3c34890b558fb76b0b0), [`30c5907`: Testablauf](https://github.com/laurin-gbssg/FaceRecognition/commit/30c590743bd5155d4c06ae352972a7864e83b927) | Früher Lab-Durchstich und aufeinanderfolgende technische Codex-Commits belegt. | Regelmässige individuelle Commits der Gruppe über ihren tatsächlichen Projektzeitraum ergänzen. |
+| C1 | Konsistente Struktur, README, `.gitignore` und relativ erreichbare Dateien | [README](../README.md), [Git-Ausnahmen](../.gitignore), [Git-Dateiattribute](../.gitattributes) | Technisch im frischen GitHub-Checkout geprüft. | Die Gruppe kontrolliert den Abgabestand aus einem eigenen frischen Checkout. |
+| C2 | Markdown zu Ausgangslage, Architektur, Inbetriebnahme, Tests, Fehlern, Quellen und KI | [README](../README.md), [Architektur](architektur.md), [Tests](tests.md), [KI-Nutzung](ki-nutzung.md) | Anleitung, Quellen, Lab-Werte und echte Ergebnisse vorhanden. | Die Gruppe ergänzt ihre eigenen Protokolle und prüft die finale README. |
+| C3 | Darstellungen erfüllen alle sieben Rasterpunkte und sind auf A4 lesbar | [Diagramm](diagramme/datenfluss.svg), [CLI-Screenshots](tests.md#reale-läufe-im-learner-lab) | Diagramm und Beispiel einer echten CLI-Aufzeichnung lokal auf A4 geprüft. | Sieben Punkte unten anhand des vollständigen Abgabestands und der eigenen Screenshots bestätigen. |
 | C4 | KI-Offenlegung pro Komponente, tatsächliche Übernahme, eigene Anpassungen und Prüfung | [KI-Nutzung](ki-nutzung.md) | Codex-Entwurf erfasst, Gruppenprüfung offen | Nur tatsächlich Übernommenes eintragen, eigene Entscheidungen und Prüfnachweise verlinken. |
 
 ## Sieben Prüfpunkte für C3
 
-- [ ] Diagramm, Bilder und Tabellen stehen bei der Information, die sie erläutern.
-- [ ] Datenfluss als Diagramm, Vergleich als Tabelle und tatsächlicher Lauf als Screenshot dargestellt.
-- [ ] Schrift, Linien und Screenshot-Inhalte auf der Git-Plattform und in der A4-Druckvorschau kontrastreich und lesbar.
-- [ ] Beschriftungen und Namen stimmen mit den im Lab eingesetzten Komponenten überein.
-- [ ] Jede Darstellung zeigt eine konkrete Aussage wie Trigger-Richtung oder Soll-Ist-Abgleich.
-- [ ] Begleittext oder Legende erklärt den relevanten Ausschnitt jeder Darstellung.
-- [ ] Diagramm, Tabellen und Screenshots passen zum Kontext und stimmen mit Code, Konfiguration oder Testlauf überein.
+| Rasterpunkt | Technische Prüfung durch Codex |
+|---|---|
+| 1. Platzierung | Das Diagramm steht am Anfang der Architektur. Screenshots folgen dem Soll-Ist-Vergleich ihres jeweiligen Laufs. |
+| 2. Darstellungsform | Pfeile zeigen den Datenfluss, Tabellen vergleichen Rechte und Prüfschritte, Screenshots zeigen die aufgezeichnete CLI-Ausgabe. |
+| 3. Kontrast und A4 | Das Diagramm und eine repräsentative CLI-Aufzeichnung wurden lokal auf A4 geprüft. Die Gruppe prüft die Druckvorschau der vollständigen Abgabe. |
+| 4. Inhaltliche Verständlichkeit | Beschriftungen verwenden S3-In-Bucket, Lambda, Rekognition, S3-Out-Bucket und CloudWatch. Die realen Testausgaben enthalten Lauf-ID, Aufruf und Ergebnis. |
+| 5. Konkrete Aussage | Das Diagramm zeigt die Trigger-Richtung. Jede Testabbildung belegt einen zugeordneten Lauf und sein Ergebnis. |
+| 6. Erklärung im Text | Diagramm und Screenshots haben einen Begleittext mit der relevanten Aussage. |
+| 7. Übereinstimmung mit dem Projekt | Trigger und Ressourcen wurden mit AWS abgeglichen. Die S3-Schlüssel und Treffer der Testausgaben stimmen mit JSON und CloudWatch überein. |
 
 ## Abgabe und Einzelprüfung
 

@@ -19,15 +19,19 @@ Jeder Upload in den In-Bucket löst die Funktion aus. Das Testskript verwendet `
 
 | Identität | Benötigter Zugriff | Beleg im Lab |
 |---|---|---|
-| Linux-Client mit temporärer Lab-Identität | AWS STS, Stack anlegen, beschreiben und aktualisieren, dessen Ereignisse lesen und Projektressourcen bereitstellen. `iam:PassRole` für die Lambda-Rolle. Beim Test `s3:PutObject` auf `uploads/*`, `s3:GetObject` auf `results/*` und `s3:ListBucket` für den Out-Bucket, damit ausstehende Ergebnisse als `NoSuchKey` erkennbar sind. `logs:FilterLogEvents` für den Durchstich. | Aktives Konto und Region, Init-Ausgabe, Testlauf und gegebenenfalls bereinigte Fehlermeldung. Offen. |
-| S3 über Lambda-Ressourcenrichtlinie | `lambda:InvokeFunction` für Principal `s3.amazonaws.com`, eingeschränkt auf den ARN des In-Buckets und das Lambda-Konto. | Ressourcenrichtlinie der Funktion und Trigger-Konfiguration des In-Buckets. Offen. |
-| Lambda-Ausführungsrolle | Vertrauen für `lambda.amazonaws.com`. Zugriff mit `s3:GetObject` auf Objekte im In-Bucket, `rekognition:RecognizeCelebrities` auf `*` und `s3:PutObject` auf `results/*` im Out-Bucket. CloudWatch `logs:CreateLogGroup`, `logs:CreateLogStream` und `logs:PutLogEvents` soweit nötig für die Funktions-Loggruppe. | Tatsächlicher Rollenname, sichtbare Grenzen der Rolle und erfolgreiches Analyseprotokoll. Offen. |
+| Linux-Client mit temporärer Lab-Identität | AWS STS, Stack anlegen, beschreiben und aktualisieren, dessen Ereignisse lesen und Projektressourcen bereitstellen. `iam:PassRole` für die Lambda-Rolle. Beim Test `s3:PutObject` auf `uploads/*`, `s3:GetObject` auf `results/*` und `s3:ListBucket` für den Out-Bucket, damit ausstehende Ergebnisse als `NoSuchKey` erkennbar sind. `logs:FilterLogEvents` für den Durchstich. | [Init-Protokoll](nachweise/backend-init.txt) und [Testprotokoll](tests.md). |
+| S3 über Lambda-Ressourcenrichtlinie | `lambda:InvokeFunction` für Principal `s3.amazonaws.com`, eingeschränkt auf den ARN des In-Buckets und das Lambda-Konto. | [Ressourcenrichtlinie und Bucket-Kontrolle](nachweise/ressourcen.md). |
+| Lambda-Ausführungsrolle | Vertrauen für `lambda.amazonaws.com`. Zugriff mit `s3:GetObject` auf Objekte im In-Bucket, `rekognition:RecognizeCelebrities` auf `*` und `s3:PutObject` auf `results/*` im Out-Bucket. CloudWatch `logs:CreateLogGroup`, `logs:CreateLogStream` und `logs:PutLogEvents` soweit nötig für die Funktions-Loggruppe. | [LabRole und tatsächlich geprüfte Rechte](nachweise/ressourcen.md). |
 
 CloudFormation nutzt hier die Rechte der deployenden Identität für die Stack-Aktionen. Die konfigurierte Lambda-Rolle wird erst zur Ausführung der Funktion verwendet. Die Tabellenrechte beschreiben den Bedarf. Wenn die vorhandene Lab-Rolle umfassender ist, dokumentiert ihre tatsächlichen Grenzen und welche Kontrollen ihr einsehen konntet.
+
+Im geprüften Lab lief die Funktion mit `nodejs22.x` und der vorhandenen `LabRole`. Bucket-Schutz, S3-Aufruf und Ausführungsrolle wurden direkt aus AWS abgefragt. Die [Ressourcenkontrolle](nachweise/ressourcen.md) enthält die Ergebnisse. Die vorhandene Rolle wurde im Lab übernommen. Ihre tatsächlich wirksamen Analyse- und S3-Rechte sind durch die Läufe belegt.
 
 ## Aussage der Konfidenz
 
 `CelebrityFaces[].MatchConfidence` gehört zur Zuordnung einer bekannten Person. `CelebrityFaces[].Face.Confidence` gehört zur Erkennung des Gesichts. Für die Konsolenausgabe werden `Name` und `MatchConfidence` verwendet. Der Test prüft den erwarteten Namen anhand seines Solls im Testprotokoll. Das Skript prüft Struktur und Wertebereich.
+
+Im Lab kam beim Obama-Porträt die Zuordnung zu Rob Nabors trotz einer hohen `MatchConfidence` zurück. Der Dienst bewahrt die fachliche Antwort der API. Das Protokoll vergleicht die Identitätszuordnung anhand der dokumentierten Bildquelle.
 
 ## AWS-Primärquellen
 

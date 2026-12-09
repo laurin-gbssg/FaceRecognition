@@ -1,0 +1,14 @@
+Zeit: 2026-12-09T09:51:57+01:00 (Europe/Zurich)
+Commit: 30c590743bd5155d4c06ae352972a7864e83b927
+Region: us-east-1
+$ python3 -B scripts/init.py --config $PROJEKTUMGEBUNG/work/lab-analysis/namensprobe.local.json
+AWS-Identität geprüft, Zielregion: us-east-1
+Stack-Status: CREATE_IN_PROGRESS
+Stack-Status: CREATE_COMPLETE
+Stack: gbs-fr-name-ebbafc191c (CREATE_COMPLETE)
+FunctionName: gbs-fr-name-ebbafc191c
+Runtime: nodejs22.x
+OutBucketName: gbs-fr-name-ebbafc191c-out
+Mode: analyse
+InBucketName: gbs-fr-name-ebbafc191c-in
+Exitcode: 0
