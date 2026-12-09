@@ -34,6 +34,7 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 - [Stack-Update](nachweise/lab-aufzeichnungen.md#init--stack-update) und [Wiederholung](nachweise/lab-aufzeichnungen.md#init--wiederholung) mit derselben Konfiguration.
 - [Neuanlage mit anderen Namen](nachweise/lab-aufzeichnungen.md#init--neuanlage-mit-anderen-namen) und [Wiederholung](nachweise/lab-aufzeichnungen.md#init--wiederholung-mit-anderen-namen). E2E-06 prüft dort ein Bild mit Leerzeichen im Pfad.
 - [Tatsächliche AWS-Ressourcen und Rechte](nachweise/ressourcen.md).
+- [Nachprüfung der gestrafften Fassung](nachweise/lab-aufzeichnungen.md#nachprüfung-der-gestrafften-fassung) mit Update, Wiederholung und erfolgreichem Einzelporträt-Test.
 
 ## Gruppenläufe erfassen
 

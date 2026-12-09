@@ -214,3 +214,51 @@ $ aws rekognition recognize-celebrities --image \{\"S3Object\":\ \{\"Bucket\":\ 
 ]
 Exitcode: 0
 ```
+
+## Nachprüfung der gestrafften Fassung
+
+Codex prüfte Commit `625c755` am 9. Dezember 2026 im Learner Lab. Der bestehende Stack `gbs-fr-name-ebbafc191c` wurde aktualisiert. Derselbe Init-Aufruf war erneut erfolgreich. Der Test lieferte den erwarteten einzelnen Treffer und passendes JSON.
+
+```text
+Zeit: 2026-12-09T10:20:24+01:00 (Europe/Zurich)
+Commit: 625c7550897434c204eddc67455b78f5e7e433f2
+Region: us-east-1
+$ python3 -B scripts/init.py --config $PROJEKTUMGEBUNG/work/lab-analysis/namensprobe.local.json
+AWS-Identität geprüft, Zielregion: us-east-1
+Stack-Status: UPDATE_IN_PROGRESS
+Stack-Status: UPDATE_COMPLETE
+Stack: gbs-fr-name-ebbafc191c (UPDATE_COMPLETE)
+FunctionName: gbs-fr-name-ebbafc191c
+Runtime: nodejs22.x
+OutBucketName: gbs-fr-name-ebbafc191c-out
+InBucketName: gbs-fr-name-ebbafc191c-in
+Exitcode: 0
+```
+
+```text
+Zeit: 2026-12-09T10:20:41+01:00 (Europe/Zurich)
+Commit: 625c7550897434c204eddc67455b78f5e7e433f2
+Region: us-east-1
+$ python3 -B scripts/init.py --config $PROJEKTUMGEBUNG/work/lab-analysis/namensprobe.local.json
+AWS-Identität geprüft, Zielregion: us-east-1
+Stack entspricht bereits der Konfiguration.
+Stack: gbs-fr-name-ebbafc191c (UPDATE_COMPLETE)
+FunctionName: gbs-fr-name-ebbafc191c
+Runtime: nodejs22.x
+OutBucketName: gbs-fr-name-ebbafc191c-out
+InBucketName: gbs-fr-name-ebbafc191c-in
+Exitcode: 0
+```
+
+```text
+Zeit: 2026-12-09T10:20:47+01:00 (Europe/Zurich)
+Commit: 625c7550897434c204eddc67455b78f5e7e433f2
+Region: us-east-1
+$ python3 -B scripts/test.py --config $PROJEKTUMGEBUNG/work/lab-analysis/namensprobe.local.json --timeout 90 --output-dir $PROJEKTUMGEBUNG/work/lab-analysis/compact-image-results $PROJEKTUMGEBUNG/work/lab-analysis/images/Jeff\ Bezos\ Einzelporträt.jpg
+Lauf-ID: 70e1e787566a4e15b0db0df6453a85f2
+Eingabe: s3://gbs-fr-name-ebbafc191c-in/uploads/70e1e787566a4e15b0db0df6453a85f2/Jeff Bezos Einzelporträt.jpg
+Erwartetes Ergebnis: s3://gbs-fr-name-ebbafc191c-out/results/405793d840d05e6544fb65216504700def227da7756bd36fdabb4486c4fc362b.json
+Jeff Bezos – MatchConfidence: 99.99990844726562%
+JSON-Datei: $PROJEKTUMGEBUNG/work/lab-analysis/compact-image-results/70e1e787566a4e15b0db0df6453a85f2.json
+Exitcode: 0
+```
