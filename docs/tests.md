@@ -37,10 +37,14 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 - [Neuanlage mit anderen Namen](nachweise/lab-aufzeichnungen.md#init--neuanlage-mit-anderen-namen) und [Wiederholung](nachweise/lab-aufzeichnungen.md#init--wiederholung-mit-anderen-namen). E2E-06 prüft dort ein Bild mit Leerzeichen im Pfad.
 - [Tatsächliche AWS-Ressourcen und Rechte](nachweise/ressourcen.md).
 - [Nachprüfung der gestrafften Fassung](nachweise/lab-aufzeichnungen.md#nachprüfung-der-gestrafften-fassung) mit Update, Wiederholung und erfolgreichem Einzelporträt-Test.
+- [E2E-01](nachweise/lab-aufzeichnungen.md#e2e-01) und [E2E-01-R](nachweise/lab-aufzeichnungen.md#e2e-01-r) nutzten dasselbe Foto. Beide Tests lieferten ein eigenes Ergebnis mit unterschiedlichem S3-Schlüssel. Die fachliche Fehlzuordnung ist in beiden Läufen dokumentiert.
+- [Abgleich von Lambda-Logs, JSON und Terminal](nachweise/ressourcen.md#gleiche-ergebnisse-in-cloudwatch-json-und-testkonsole) für Nulltreffer, zwei Treffer und Einzelporträt.
 
 ## Gruppenläufe erfassen
 
 Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohne mündliche Hilfe. Für A2 dokumentiert die Gruppe mindestens drei eigene End-to-End-Läufe mit je einem direkt im Terminal erstellten Screenshot. Haltet je Lauf Test-ID und Zweck, Testperson, Zeitpunkt mit Zeitzone, Commit, Region, Bildquelle und Nutzung, Befehl, S3-Schlüssel, Soll, Ist, Fazit sowie Massnahme oder Empfehlung fest. Der Screenshot zeigt Befehl und passende Ausgabe. Prüft ihn vor dem Commit auf Zugangsdaten.
+
+Ergänzt die unabhängige A1/A4-Probe unter «Installation und Wiederholung». Haltet in einem Eintrag Person, Datum mit Zeitzone, Commit, Region und ausgeführte Befehle fest. Notiert die Status und Namen der beiden Init-Aufrufe, beide Lauf-IDs und JSON-Pfade sowie allfällige Stolperstellen, Korrekturen und Nachprüfungen. Verlinkt die tatsächliche Terminalausgabe oder Screenshots.
 
 Für die zwei offenen Fälle führt je einen Befehl aus dem Repository aus. Das Soll ist eine lesbare JSON-Datei je Upload mit den in der README beschriebenen Treffern.
 
@@ -48,6 +52,18 @@ Für die zwei offenen Fälle führt je einen Befehl aus dem Repository aus. Das 
 date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png
 date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
 ```
+
+Kopiert diese Felder pro neuem Lauf unter «Gruppenläufe». Ergänzt sie anhand der Terminalausgabe und verlinkt den passenden Screenshot unter `docs/nachweise/`.
+
+| Feld | Eintrag |
+|---|---|
+| Test-ID und Zweck | Eindeutige ID und geprüfter Fall. |
+| Testperson und Rahmen | Name, Datum, Zeit mit Zeitzone, Commit, Region und Besonderheiten. |
+| Eingabe und Ablauf | Bild mit Quelle und Nutzungsangabe, tatsächlicher Befehl und Lauf-ID. |
+| Soll | Erwartete Treffer, erwartete JSON-Datei und Verhalten. |
+| Ist | Namen und Werte oder Fehlermeldung, Ergebnisort und gegebenenfalls Exitcode. |
+| Nachweis | Relativer Link zum echten Terminal-Screenshot und Hinweis auf die entscheidende Ausgabe. |
+| Ergebnis und Massnahme | Soll-Ist-Vergleich, Bestanden/Fehlgeschlagen/Offen, Begründung und nächster Schritt. |
 
 ## Gruppenläufe
 
