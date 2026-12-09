@@ -23,7 +23,7 @@ Laurin und Nicolas arbeiten zu zweit. Am 9. Dezember 2026 hat Laurin bestätigt,
 | C1 | Wartbare Struktur, README und passende `.gitignore` | [README](../README.md) · [.gitignore](../.gitignore) | Struktur und Git-Ausnahmen im frischen Klon geprüft. | Abgabestand aus dem eigenen Klon prüfen. |
 | C2 | Prägnantes Markdown mit Ausgangslage, Architektur, Nutzung, Tests und Quellen | [Architektur](architektur.md) · [Tests](tests.md) | Dokumentation und relative Links geprüft. | Eigene Prüfergebnisse eintragen und final gegenlesen. |
 | C3 | Alle sieben Anforderungen an Grafiken, Bilder und Tabellen | [Darstellungsprüfung](#darstellungsprüfung-c3) | Belegt für die aktuelle Dokufassung. Diagramm, Tabellen und alle drei Screenshots im GitHub-Markdown und in der A4-Vorschau geprüft. | Bei späteren Änderungen die betroffenen Darstellungen erneut prüfen. |
-| C4 | KI-Tool, Umfang, Übernahme, Anpassung und Prüfung je Komponente | [Offenlegung](ki-nutzung.md) | Codex, Claude und der erste menschliche Test sind erfasst. | Jede Person ergänzt tatsächliche Übernahmen, Anpassungen und Prüfungen. |
+| C4 | KI-Tool, Umfang, Übernahme, Anpassung und Prüfung je Komponente | [Offenlegung](ki-nutzung.md) | Codex, Claude, die übernommenen Beiträge und die nachgewiesenen Team-Läufe sind pro Komponente erfasst. | Weitere eigene Anpassungen und Prüfungen aus dem Team mit Beleg ergänzen. Frühere KI-Hilfe beim Masterprompt klären. |
 
 ## Drei Doppelstunden
 
