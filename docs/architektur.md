@@ -23,3 +23,16 @@ Die [Ressourcenkontrolle](nachweise/ressourcen.md) belegt Rolle, Bucket-Schutz u
 ## Installation
 
 Init setzt den JavaScript-Code in die CloudFormation-Vorlage ein. CloudFormation erzeugt daraus das ZIP-Paket. AWS begrenzt das Paket für Inline-Code auf 4 MB und die direkt übergebene Vorlage auf 51 200 Bytes. Init prüft die Vorlagengrösse vor dem AWS-Aufruf. Bei einem Stackfehler zeigen die CloudFormation-Ereignisse die Ursache. Init verwendet `--disable-rollback`, um nach korrigierbaren Fehlern bereits erstellte Ressourcen für eine Fortsetzung zu erhalten. [Inline-Code](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-code.html) · [Vorlagengrösse](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html) · [Stack-Fehleroptionen](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html)
+
+## Einzelprüfung am 6. Januar
+
+Übt anhand [eures ersten eigenen Lab-Laufs](tests.md#team-01--einzelporträt-jeff-bezos). Jede Person zeigt im Repository, wo die folgenden Schritte umgesetzt sind, und erklärt sie in eigenen Worten.
+
+| Stelle im Projekt | So lässt sie sich erklären |
+|---|---|
+| `scripts/init.py` und `infra/stack.json` | Init liest die Einstellungen und übergibt die Vorlage an CloudFormation. Der Stack verwaltet beide Buckets, Lambda und die Berechtigung für den S3-Aufruf. Derselbe Aufruf kontrolliert oder aktualisiert denselben Stack. |
+| `scripts/common.py` | Hier stehen die gemeinsamen Konfigurationsprüfungen und AWS-CLI-Aufrufe. Die Lab-Identität am Linux-Client darf installieren, hochladen und herunterladen. |
+| `lambda/index.js` | S3 darf Lambda für den In-Bucket aufrufen. Lambda nutzt seine eigene `LabRole`, um das Bild zu lesen, Rekognition aufzurufen und ins Out-Bucket zu schreiben. Sie dekodiert den S3-Schlüssel und verarbeitet alle Records des Ereignisses. |
+| `scripts/test.py` und Ergebnis in S3 | Eine Zufalls-ID macht den Upload pro Lauf eindeutig. Der Hash des Upload-Schlüssels ergibt auf beiden Seiten denselben kurzen Ergebnisschlüssel. Das Testskript wartet darauf, prüft das JSON und zeigt die Treffer. Beim erneuten Eintreffen desselben S3-Ereignisses behält S3 die erste gespeicherte Antwort. |
+
+Erklärt auch einen beobachteten Fehler. Bei `InvalidClientTokenId` scheiterte die Anmeldung vor dem Upload. Beim Obama-Lauf kam dagegen eine gültige AWS-Antwort mit einer falschen Zuordnung zurück. `MatchConfidence` ist der Zuordnungswert der API. Ein hoher Wert allein belegt die Identität nicht.

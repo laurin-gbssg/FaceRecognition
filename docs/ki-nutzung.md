@@ -8,7 +8,7 @@ Codex erstellte und versionierte die technische Fassung und führte die ausgewie
 | Architektur, Diagramm und Infrastruktur | Codex entwarf Datenfluss, Rechte, Diagramm, CloudFormation und Konfiguration. | Diagramm und Vorlage versioniert. | Eigene Architekturentscheide und Prüfung ergänzen. |
 | Lambda | Codex erstellte S3-Ereignisverarbeitung, Erkennung und JSON-Ausgabe. | Analyse-Handler versioniert. Der Minimal-Handler liegt im Durchstich-Commit. | Änderungen und Review der Gruppe ergänzen. |
 | Init und Test | Codex erstellte Deployment- und End-to-End-Skripte. | Beide Skripte versioniert. | Eigene Änderungen, Prüfläufe und Commits ergänzen. |
-| Dokumentation | Codex erstellte und straffte die Markdown-Seiten. Claude gab Hinweise zu Prägnanz, Code und Nachweisform. | Gestraffte Dokumentation versioniert. | Eigenes Lektorat und A4-Prüfung ergänzen. |
+| Dokumentation | Codex erstellte und straffte die Markdown-Seiten und ergänzte eine Prüfungserklärung. Claude gab Hinweise zu Prägnanz, Code und Nachweisform. | Gestraffte Dokumentation und Erklärung versioniert. | Eigenes Lektorat und A4-Prüfung ergänzen. |
 | Lab-Tests und Fehlersuche | Codex führte Lab-Läufe und den direkten Rekognition-Vergleich aus und verglich JSON, Schlüssel und Lambda-Logs. | CLI-Aufzeichnungen und ausgewählte JSON-Belege versioniert. | Eigene Lab-Läufe mit Namen, Screenshots und Fazits ergänzen. |
 
 Bei einer Komponente ohne KI setzt die Gruppe nach Prüfung den Vermerk «Keine KI verwendet».
