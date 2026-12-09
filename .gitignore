@@ -1,5 +1,6 @@
 /.env*
 /config/*.local.json
+/config/.init-*/
 /.aws/
 /results/
 /images-local/

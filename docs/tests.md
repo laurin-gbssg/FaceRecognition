@@ -4,14 +4,16 @@ Codex führte die protokollierten Läufe am 9. Dezember 2026 von Ubuntu in WSL a
 
 ## Testbilder
 
+Die drei mitgelieferten Dateien sind bytegleich mit den in E2E-02, E2E-05 und E2E-06 getesteten Bildern. Die lokalen Namen aus den früheren Protokollen stehen in Klammern.
+
 | Datei | Herkunft und Nutzung |
 |---|---|
 | `Porträt Test.jpg` | Barack Obama, US-Bundeswerk von Pete Souza. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg) |
-| `Ohne Gesichter.png` | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
+| [ohne-gesichter.png](../testbilder/ohne-gesichter.png) (`Ohne Gesichter.png`) | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
 | `Zwei Persönlichkeiten.jpg` | Barack Obama und Joe Biden, US-Bundeswerk von Chuck Kennedy. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Official_portrait_of_President_Obama_and_Vice_President_Biden_2012.jpg) |
 | `Jeff Bezos.jpg` | Ausschnitt eines Fotos von Tim D. Godbee, US-Bundeswerk. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Amazon_CEO_and_founder_Jeff_Bezos_in_Seattle,_March_3,_2016.JPG) |
-| `Bezos und Sánchez.jpg` | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| `Jeff Bezos Einzelporträt.jpg` | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |
+| [bezos-und-sanchez.jpg](../testbilder/bezos-und-sanchez.jpg) (`Bezos und Sánchez.jpg`) | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt, unverändert übernommen. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [jeff-bezos.jpg](../testbilder/jeff-bezos.jpg) (`Jeff Bezos Einzelporträt.jpg`) | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk, unverändert übernommen. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |
 
 ## Soll, Ist und Massnahme
 
@@ -40,7 +42,16 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 
 Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohne mündliche Hilfe. Für A2 dokumentiert die Gruppe mindestens drei eigene End-to-End-Läufe mit je einem direkt im Terminal erstellten Screenshot. Haltet je Lauf Test-ID und Zweck, Testperson, Zeitpunkt mit Zeitzone, Commit, Region, Bildquelle und Nutzung, Befehl, S3-Schlüssel, Soll, Ist, Fazit sowie Massnahme oder Empfehlung fest. Der Screenshot zeigt Befehl und passende Ausgabe. Prüft ihn vor dem Commit auf Zugangsdaten.
 
+Für die zwei offenen Fälle führt je einen Befehl aus dem Repository aus. Das Soll ist eine lesbare JSON-Datei je Upload mit den in der README beschriebenen Treffern.
+
+```bash
+date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png
+date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
+```
+
 ## Gruppenläufe
+
+Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die drei Bildtest-Aufrufe des Projektmitglieds `laurin` unter Ubuntu in WSL bei Commit `0d035c5` bereits an `sts get-caller-identity` mit `InvalidClientTokenId`. In diesen Versuchen wurde kein Bild hochgeladen. Nach erneuter Anmeldung mit den Lab-Werten lief TEAM-01 erfolgreich. Bei diesem Fehler prüfen wir künftig zuerst die AWS-Identität.
 
 ### TEAM-01 · Einzelporträt Jeff Bezos
 

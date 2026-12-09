@@ -69,7 +69,8 @@ def validate_result(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('image', type=Path)
+    parser.add_argument('image', type=Path, nargs='?', default=ROOT / 'testbilder/jeff-bezos.jpg',
+                        help='Bilddatei (Standard: testbilder/jeff-bezos.jpg)')
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     parser.add_argument('--timeout', type=int, default=180, help='Wartezeit auf die JSON-Datei in Sekunden')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'results')

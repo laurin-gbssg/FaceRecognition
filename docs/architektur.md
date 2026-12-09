@@ -14,7 +14,7 @@ Das JSON enthält erkannte und unerkannte Gesichter sowie die übrigen vom SDK g
 
 | Wer | Aufgabe und Zugriff |
 |---|---|
-| Linux-CLI mit Lab-Identität | Stack und Ressourcen bereitstellen, bestehende Rolle per `iam:PassRole` übergeben, ins In-Bucket laden und JSON aus dem Out-Bucket herunterladen. `s3:ListBucket` am Out-Bucket erlaubt, ein ausstehendes Ergebnis von fehlendem Zugriff zu unterscheiden. CloudWatch-Leserechte dienen der Diagnose. |
+| Linux-CLI mit Lab-Identität | Stack und Ressourcen bereitstellen, bestehende Rolle per `iam:PassRole` übergeben, ins In-Bucket laden und JSON aus dem Out-Bucket herunterladen. Die automatische Erstkonfiguration liest `LabRole` mit `iam:GetRole`. `s3:ListBucket` am Out-Bucket erlaubt, ein ausstehendes Ergebnis von fehlendem Zugriff zu unterscheiden. CloudWatch-Leserechte dienen der Diagnose. |
 | S3 | Die Lambda-Ressourcenrichtlinie erlaubt `lambda:InvokeFunction` für `s3.amazonaws.com`, beschränkt auf den ARN des In-Buckets und das Lab-Konto. |
 | Lambda | Die vorhandene `LabRole` liest das Eingangsfoto, ruft `rekognition:RecognizeCelebrities` auf, schreibt in den Out-Bucket und protokolliert in CloudWatch. Die AWS-Academy-Konfiguration bestimmt die übrigen Rechte dieser Rolle. |
 
@@ -30,7 +30,7 @@ Init setzt den JavaScript-Code in die CloudFormation-Vorlage ein. CloudFormation
 
 | Stelle im Projekt | So lässt sie sich erklären |
 |---|---|
-| `scripts/init.py` und `infra/stack.json` | Init liest die Einstellungen und übergibt die Vorlage an CloudFormation. Der Stack verwaltet beide Buckets, Lambda und die Berechtigung für den S3-Aufruf. Derselbe Aufruf kontrolliert oder aktualisiert denselben Stack. |
+| `scripts/init.py` und `infra/stack.json` | Beim ersten Start liest Init `LabRole` und speichert daraus abgeleitete, pro Lab-Konto stabile Ressourcennamen in der lokalen Konfiguration. Danach übergibt Init die Einstellungen und die Vorlage an CloudFormation. Der Stack verwaltet beide Buckets, Lambda und die Aufrufberechtigung. Derselbe Aufruf kontrolliert oder aktualisiert denselben Stack. [AWS CLI – IAM-Rolle lesen](https://docs.aws.amazon.com/cli/latest/reference/iam/get-role.html) |
 | `scripts/common.py` | Hier stehen die gemeinsamen Konfigurationsprüfungen und AWS-CLI-Aufrufe. Die Lab-Identität am Linux-Client darf installieren, hochladen und herunterladen. |
 | `lambda/index.js` | S3 darf Lambda für den In-Bucket aufrufen. Lambda nutzt seine eigene `LabRole`, um das Bild zu lesen, Rekognition aufzurufen und ins Out-Bucket zu schreiben. Sie dekodiert den S3-Schlüssel und verarbeitet alle Records des Ereignisses. |
 | `scripts/test.py` und Ergebnis in S3 | Eine Zufalls-ID macht den Upload pro Lauf eindeutig. Der Hash des Upload-Schlüssels ergibt auf beiden Seiten denselben kurzen Ergebnisschlüssel. Das Testskript wartet darauf, prüft das JSON und zeigt die Treffer. Beim erneuten Eintreffen desselben S3-Ereignisses behält S3 die erste gespeicherte Antwort. |

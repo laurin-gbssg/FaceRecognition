@@ -1,21 +1,35 @@
 # FaceRecognition
 
-GBS · Modul 346 «Cloudlösungen konzipieren und realisieren»
-
-Ein Upload in den privaten S3-In-Bucket startet die Lambda-Funktion. Sie analysiert das Bild mit Amazon Rekognition `RecognizeCelebrities`, schreibt die vollständige fachliche Antwort als JSON in den privaten Out-Bucket und protokolliert Namen und `MatchConfidence`. Das Testskript zeigt dieselben Werte aus dem JSON an.
+Im GBS-Modul 346 «Cloudlösungen konzipieren und realisieren» soll ein Fotoupload automatisch eine Analyse im AWS Learner Lab auslösen. Der private S3-In-Bucket startet die Lambda-Funktion. Sie analysiert das Bild mit Amazon Rekognition `RecognizeCelebrities`, schreibt die vollständige fachliche Antwort als JSON in den privaten Out-Bucket und protokolliert Namen und `MatchConfidence`. Das Testskript zeigt dieselben Werte aus dem JSON an.
 
 ## Inbetriebnahme
 
-Startet das AWS Learner Lab. Ihr braucht einen Linux-Client mit Git, Python ab 3.10 und AWS CLI v2. Übernehmt die temporären Lab-Zugangsdaten samt Session-Token in die aktuelle Shell oder ein lokales AWS-Profil.
+Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git, Python ab 3.10 und AWS CLI v2. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
 
 ```bash
 git clone https://github.com/laurin-gbssg/FaceRecognition.git
 cd FaceRecognition
-cp config/project.example.json config/project.local.json
-mkdir -p images-local
+aws sts get-caller-identity --region us-east-1
+python3 -B scripts/init.py
+python3 -B scripts/test.py
 ```
 
-Tragt die Werte in `config/project.local.json` ein. Im geprüften Lab liefen `us-east-1`, `nodejs22.x` und `LabRole`.
+Init verwendet `us-east-1` und `nodejs22.x`, liest die vorhandene `LabRole` aus und speichert die Rollenkonfiguration und die Ressourcennamen in `config/project.local.json`. Es gibt Stack, Bucketnamen, Funktion und Runtime aus. Der Test verwendet das mitgelieferte Bezos-Porträt. Erwartet sind der Name Jeff Bezos mit `MatchConfidence` und der lokale Pfad `results/<Lauf-ID>.json`.
+
+## Weitere Bilder und Wiederholung
+
+```bash
+python3 -B scripts/test.py testbilder/ohne-gesichter.png
+python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
+```
+
+Beim ersten Bild meldet der Test eine erfolgreiche Analyse ohne Treffer. Beim zweiten erwarten wir Jeff Bezos und Lauren Sánchez. Rekognition lieferte im dokumentierten Lauf die Namensform «Laura Sánchez». Für eigene zulässige JPEG- oder PNG-Bilder gebt den Dateipfad an. Setzt Pfade mit Leerzeichen in Anführungszeichen. Zugriff, Timeout und ungültige Ergebnisse führen bei Fehlern zu einem Nicht-Null-Exitcode. [Bildquellen und Ergebnisse](docs/tests.md#testbilder)
+
+Ein zweiter Init-Aufruf mit derselben Konfiguration kann melden, dass der Stack bereits aktuell ist. Ein zweiter Test mit demselben Bild erzeugt einen eigenen Upload und eine eigene JSON-Datei.
+
+## Eigene Konfiguration
+
+Wenn das Lab das Auslesen von `LabRole` einschränkt oder ihr andere Einstellungen braucht, kopiert `config/project.example.json` nach `config/project.local.json` und passt die Werte an. Bei einem bereits installierten Stack verwendet ihr für neue Namen eine zweite Datei mit eigenem Stacknamen. Übergebt diese Datei beiden Skripten mit `--config`.
 
 | Einstellung | Wert |
 |---|---|
@@ -24,22 +38,13 @@ Tragt die Werte in `config/project.local.json` ein. Im geprüften Lab liefen `us
 | `stack_name`, `function_name` | Freie Namen für CloudFormation und Lambda. |
 | `in_bucket`, `out_bucket` | Zwei verschiedene freie S3-Namen mit 3–63 Kleinbuchstaben, Ziffern und Bindestrichen. Anfang und Ende sind alphanumerisch. |
 
-Legt ein zulässig verwendetes JPEG oder PNG unter `images-local/` ab. Die [Testbilder](docs/tests.md#testbilder) enthalten geeignete Beispiele. Passt den Bildpfad an und führt im Repository-Wurzelverzeichnis aus:
-
-```bash
-python3 -B scripts/init.py
-python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'
-```
-
-Init gibt Stack, Bucketnamen, Funktion und Runtime aus. Der Test zeigt den S3-Schlüssel, die Namen mit `MatchConfidence` und den lokalen Pfad `results/<Lauf-ID>.json`. Ein erfolgreicher Lauf ohne bekannte Persönlichkeiten meldet Nulltreffer. Zugriffsfehler, ungültiges JSON und Timeout führen zu einem Fehlercode.
-
-Beide Skripte unterstützen `--config`. Der Test erlaubt `--timeout` in Sekunden und `--output-dir`. Ein zweiter Init-Aufruf kann melden, dass der Stack bereits aktuell ist. Ein zweiter Test mit demselben Bild erzeugt einen eigenen Upload und ein eigenes Ergebnis. Für andere Bucket- und Funktionsnamen verwendet ihr eine zweite Konfiguration mit eigenem Stacknamen.
+Der Test erlaubt `--timeout` in Sekunden und `--output-dir` für die heruntergeladene Datei.
 
 ## Fehlerdiagnose
 
 | Fehlerbild | Prüfschritt |
 |---|---|
-| `ExpiredToken` oder fehlende Identität | Lab-Zugangsdaten samt Session-Token erneuern. Mit `aws sts get-caller-identity` prüfen. |
+| `ExpiredToken` oder `InvalidClientTokenId` | Alle drei Lab-Werte aktualisieren. Bei falscher Identität auch bestehende `AWS_*`-Variablen oder ein aktives `AWS_PROFILE` prüfen. Danach `aws sts get-caller-identity --region us-east-1` wiederholen. |
 | Zugriff verweigert oder Stackfehler | Die von Init ausgegebenen CloudFormation-Ereignisse abfragen. Aktion, Identität, `iam:PassRole` und Rolle prüfen. |
 | Bucketname vergeben | Einen eindeutigen Namen im gemeinsamen S3-Namensraum wählen. Bei `403` im Bucket-Preflight auch Konto und Rechte prüfen. |
 | Upload vorhanden, JSON fehlt | Den S3-Schlüssel im Lambda-Log suchen. In-Bucket-Trigger, Aufrufberechtigung und Ausführungsrolle prüfen. Der Test zeigt bei Downloadfehlern den Befehl zur Logabfrage. |

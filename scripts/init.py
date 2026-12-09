@@ -4,6 +4,7 @@ Erstellt mit Codex am 09.12.2026. CloudFormation-Quellen siehe docs/architektur.
 """
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -15,6 +16,34 @@ from common import (
     Aws, AwsError, DEFAULT_CONFIG, PARAMETERS, ProjectError, ROOT, STACK_READY,
     STACK_TAG, diagnostic_command, load_config, outputs, run_main,
 )
+
+
+def create_lab_config():
+    """Erstellt beim ersten Start eine lokale Konfiguration für die LabRole."""
+    config = json.loads((ROOT / 'config/project.example.json').read_text(encoding='utf-8'))
+    aws = Aws(config['region'])
+    try:
+        role = aws.run('iam', 'get-role', '--role-name', 'LabRole')['Role']['Arn']
+    except AwsError as error:
+        if error.code in {'AccessDenied', 'AccessDeniedException', 'NoSuchEntity'}:
+            raise ProjectError(f'{error}\nTragt die Rolle manuell in config/project.local.json ein. Siehe README.md.') from error
+        raise
+    config['lambda_role_arn'] = role
+    # Die Rollen-ARN enthält das Konto. So verwendet ein frischer Klon im
+    # selben Lab dieselben Namen, ohne die Kontonummer im Namen offenzulegen.
+    prefix = f'gbs-fr-{sha256(role.encode()).hexdigest()[:12]}'
+    config.update(stack_name=prefix, function_name=f'{prefix}-analyse',
+                  in_bucket=f'{prefix}-in', out_bucket=f'{prefix}-out')
+    # Erst die fertige Datei verlinken. Ein gleichzeitiger Init oder eine
+    # vorhandene manuelle Konfiguration behält dadurch seine Einstellungen.
+    with TemporaryDirectory(prefix='.init-', dir=DEFAULT_CONFIG.parent) as temp:
+        draft = Path(temp) / DEFAULT_CONFIG.name
+        draft.write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8')
+        try:
+            DEFAULT_CONFIG.hardlink_to(draft)
+        except FileExistsError:
+            return
+    print('Lokale Konfiguration erstellt: config/project.local.json', flush=True)
 
 
 def render_template(path):
@@ -112,7 +141,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
     args = parser.parse_args()
-    config = load_config(args.config)
+    try:
+        config = load_config(args.config)
+    except FileNotFoundError:
+        if args.config != DEFAULT_CONFIG:
+            raise
+        create_lab_config()
+        config = load_config(DEFAULT_CONFIG)
     aws = Aws(config['region'])
     account = aws.identity(config)
     print(f"AWS-Identität geprüft, Zielregion: {config['region']}", flush=True)
