@@ -1,6 +1,6 @@
 """Installiert beide Buckets, Lambda und Trigger im angegebenen Lab-Konto.
 
-Erstellt mit Codex am 09.12.2026. CloudFormation-Quellen siehe README.md.
+Erstellt mit Codex am 09.12.2026. CloudFormation-Quellen siehe docs/architektur.md.
 """
 
 import argparse
@@ -17,9 +17,10 @@ from common import (
 )
 
 
-def render_template(path):
+def render_template(path, mode):
     template = json.loads((ROOT / 'infra/stack.json').read_text(encoding='utf-8'))
-    code = (ROOT / 'lambda/durchstich.js').read_text(encoding='utf-8')
+    handler = 'durchstich.js' if mode == 'smoke' else 'index.js'
+    code = (ROOT / 'lambda' / handler).read_text(encoding='utf-8')
     template['Resources']['AnalyseFunction']['Properties']['Code']['ZipFile'] = code
     body = json.dumps(template).encode('utf-8')
     if len(body) > 51_200:
@@ -66,11 +67,11 @@ def check_free_buckets(aws, account, config):
         raise ProjectError(f'Bucket {name} existiert bereits ausserhalb dieses Stacks. Wählt einen freien Namen.')
 
 
-def install(aws, account, config):
+def install(aws, account, config, mode):
     name = config['stack_name']
     stack = aws.stack(name, allow_missing=True)
     parameters = {parameter: config[key] for parameter, key in PARAMETERS.items()}
-    parameters['Mode'] = 'smoke'
+    parameters['Mode'] = mode
     if stack:
         status = stack['StackStatus']
         if status not in STACK_READY | {'CREATE_FAILED', 'UPDATE_FAILED'}:
@@ -84,7 +85,7 @@ def install(aws, account, config):
 
     with TemporaryDirectory(prefix='face-recognition-') as temp:
         template_path = Path(temp) / 'stack.json'
-        render_template(template_path)
+        render_template(template_path, mode)
         token = uuid4().hex
         arguments = [
             '--stack-name', stack['StackId'] if stack else name,
@@ -112,13 +113,14 @@ def install(aws, account, config):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument('--mode', choices=('smoke', 'analyse'), default='smoke')
     args = parser.parse_args()
     config = load_config(args.config)
     aws = Aws(config['region'])
     account = aws.identity(config)
     print(f"AWS-Identität geprüft, Zielregion: {config['region']}", flush=True)
     try:
-        stack = install(aws, account, config)
+        stack = install(aws, account, config, args.mode)
     except ProjectError:
         print('Bei einem fehlgeschlagenen Stack-Vorgang die AWS-Ursache hier prüfen:', file=sys.stderr)
         print(diagnostic_command(config, 'cloudformation', 'describe-stack-events',
