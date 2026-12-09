@@ -6,8 +6,7 @@
     "LambdaRoleArn": { "Type": "String" },
     "InBucketName": { "Type": "String" },
     "OutBucketName": { "Type": "String" },
-    "FunctionName": { "Type": "String" },
-    "Mode": { "Type": "String", "AllowedValues": ["smoke", "analyse"] }
+    "FunctionName": { "Type": "String" }
   },
   "Resources": {
     "InBucket": {
@@ -76,7 +75,6 @@
     "InBucketName": { "Value": { "Ref": "InBucket" } },
     "OutBucketName": { "Value": { "Ref": "OutBucket" } },
     "FunctionName": { "Value": { "Ref": "AnalyseFunction" } },
-    "Mode": { "Value": { "Ref": "Mode" } },
     "Runtime": { "Value": { "Ref": "Runtime" } }
   }
 }

@@ -43,27 +43,6 @@ def wait_for_result(aws, account, bucket, key, path, timeout):
     raise ProjectError(f'Kein Ergebnis innert {timeout} Sekunden: s3://{bucket}/{key}')
 
 
-def wait_for_invocation(aws, log_group, bucket, key, timeout):
-    deadline = time.monotonic() + timeout
-    start = str(int((time.time() - 60) * 1000))
-    marker = 'DURCHSTICH '
-    while (remaining := deadline - time.monotonic()) > 0:
-        try:
-            response = aws.run('logs', 'filter-log-events', '--log-group-name', log_group,
-                               '--start-time', start, '--filter-pattern', 'DURCHSTICH', timeout=remaining)
-        except AwsError as error:
-            # Vor dem ersten Lambda-Aufruf kann die Loggruppe noch fehlen.
-            if error.code != 'ResourceNotFoundException':
-                raise
-        else:
-            for event in response['events']:
-                _, found, body = event['message'].partition(marker)
-                if found and json.loads(body) == {'bucket': bucket, 'key': key}:
-                    return
-        time.sleep(max(0, min(3, deadline - time.monotonic())))
-    raise ProjectError(f'Kein passender Lambda-Aufruf innert {timeout} Sekunden in {log_group}.')
-
-
 def invalid_constant(value):
     raise ProjectError(f'Ungültiges JSON-Literal: {value}')
 
@@ -92,7 +71,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('image', type=Path)
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument('--mode', choices=('smoke', 'analyse'), default='analyse')
     parser.add_argument('--timeout', type=int, default=180, help='Wartezeit auf die JSON-Datei in Sekunden')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'results')
     args = parser.parse_args()
@@ -106,12 +84,12 @@ def main():
     in_bucket, out_bucket = config['in_bucket'], config['out_bucket']
     stack = aws.stack(config['stack_name'])
     expected = {'InBucketName': in_bucket, 'OutBucketName': out_bucket,
-                'FunctionName': config['function_name'], 'Runtime': config['runtime'], 'Mode': args.mode}
+                'FunctionName': config['function_name'], 'Runtime': config['runtime']}
     stack_role = next((item['ParameterValue'] for item in stack['Parameters']
                        if item['ParameterKey'] == 'LambdaRoleArn'), None)
     if (stack['StackStatus'] not in STACK_READY or outputs(stack) != expected or
             stack_role != config['lambda_role_arn']):
-        raise ProjectError('Stack passt nicht zur Konfiguration oder zum Modus. Init und Stack-Status prüfen.')
+        raise ProjectError('Stack passt nicht zum aktuellen Init-Skript oder zur Konfiguration. Init erneut ausführen.')
 
     run_id = uuid4().hex
     input_key = f'uploads/{run_id}/{args.image.name}'
@@ -119,19 +97,13 @@ def main():
         raise ProjectError('Der S3-Schlüssel ist länger als 1024 Bytes. Verwendet einen kürzeren Dateinamen.')
     result_key = f'results/{sha256(input_key.encode("utf-8")).hexdigest()}.json'
     print(f'Lauf-ID: {run_id}\nEingabe: s3://{in_bucket}/{input_key}', flush=True)
-    if args.mode == 'analyse':
-        args.output_dir.mkdir(parents=True, exist_ok=True)
-        print(f'Erwartetes Ergebnis: s3://{out_bucket}/{result_key}', flush=True)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    print(f'Erwartetes Ergebnis: s3://{out_bucket}/{result_key}', flush=True)
     aws.run('s3api', 'put-object', '--bucket', in_bucket, '--key', input_key,
             '--expected-bucket-owner', account, '--if-none-match', '*',
             '--content-type', content_type, '--body', str(args.image.resolve()))
 
     log_group = f"/aws/lambda/{config['function_name']}"
-    if args.mode == 'smoke':
-        wait_for_invocation(aws, log_group, in_bucket, input_key, args.timeout)
-        print(f'Durchstich erfolgreich. Passender Lambda-Aufruf in {log_group}.')
-        return
-
     destination = args.output_dir / f'{run_id}.json'
     with TemporaryDirectory(prefix='download-', dir=args.output_dir) as temp:
         download = Path(temp) / 'result.json'
