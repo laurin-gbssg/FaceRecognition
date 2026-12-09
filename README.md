@@ -2,40 +2,77 @@
 
 GBS · Modul 346 «Cloudlösungen konzipieren und realisieren»
 
-Der erste Meilenstein prüft die Strecke vom Linux-Client über den S3-In-Bucket bis zum automatischen Lambda-Aufruf. Das Init-Skript installiert einen CloudFormation-Stack mit zwei privaten S3-Buckets und der minimalen Lambda-Funktion. Das Testskript lädt ein Foto hoch und sucht dessen Schlüssel im CloudWatch-Log. Die Funktion protokolliert in dieser Etappe nur den Aufruf. Erkennung und JSON-Ausgabe folgen nach dem Lab-Durchstich.
+Die Projektgruppe wendet die im Modul erarbeiteten AWS-Grundlagen auf einen gemeinsam betriebenen Dienst an. Die drei Mitglieder dokumentieren die Umsetzung und erklären sie in der anschliessenden Einzelprüfung.
 
-## Durchstich im AWS Learner Lab
+Ein Foto im privaten S3-In-Bucket löst eine JavaScript-Funktion in AWS Lambda aus. Sie analysiert das Foto mit Amazon Rekognition `RecognizeCelebrities` und speichert die vollständige fachliche Antwort als JSON im privaten S3-Out-Bucket. Lambda und Testskript zeigen erkannte Persönlichkeiten mit `MatchConfidence` an.
 
-Voraussetzungen sind ein Linux-Client mit Git, Python ab 3.10 und AWS CLI v2, ein gestartetes Learner Lab und die temporären Lab-Zugangsdaten einschliesslich Session-Token im lokalen AWS-Profil oder in der Shell. Prüft die für eure Sitzung erlaubte Region, Node.js-Runtime und Lambda-Ausführungsrolle. Das Init-Skript erstellt keine IAM-Rolle.
+**Projektstand.** Der offizielle Projektauftrag und alle zehn Rasterkriterien wurden mit der Projektfassung abgeglichen. Die [Abnahmeliste](docs/abnahme.md) verzeichnet die lokalen Prüfungen sowie die offenen Lab-, Gruppen- und Abgabenachweise.
+
+## Inbetriebnahme ab frischem Checkout
+
+Voraussetzungen sind ein Linux-Client mit Git, Python 3.10 oder neuer, AWS CLI v2, Internetzugriff und ein gestartetes AWS Learner Lab. Übernehmt die temporären Lab-Zugangsdaten einschliesslich Session-Token in die Linux-Shell oder in das lokale AWS-Profil. Die Zugangsdaten gehören ausserhalb des Repositorys. Die Lab-Anmeldung ist einmal pro Sitzung erforderlich. Danach erledigt `init.py` die Installation.
 
 ```bash
 git clone https://github.com/laurin-gbssg/FaceRecognition.git
 cd FaceRecognition
+python3 --version
+aws --version
 cp config/project.example.json config/project.local.json
 mkdir -p images-local
 ```
 
-In `config/project.local.json` tragt ihr Region, Runtime und den ARN der verwendbaren Lambda-Ausführungsrolle ein. Wählt freie Namen für den Stack und die Funktion sowie zwei verschiedene verfügbare S3-Bucketnamen. Für die Buckets verwendet das Projekt 3 bis 63 Kleinbuchstaben, Ziffern und Bindestriche. Die Namen beginnen und enden mit einem Buchstaben oder einer Ziffer.
+Tragt die Werte der aktuellen Lab-Sitzung in `config/project.local.json` ein. Das Skript setzt die Region für jeden AWS-Aufruf explizit. Die Rolle muss zum aktiven Konto gehören und beim Lambda-Deployment tatsächlich verwendbar sein.
 
-Legt ein eigenes oder zulässig verwendetes JPEG oder PNG in `images-local/` ab und ersetzt den Dateinamen im Testaufruf.
+| Einstellung | Wert |
+|---|---|
+| `region` | Im Learner Lab erlaubte Region für CloudFormation, S3, Lambda und Rekognition. |
+| `runtime` | Für das Lab bestätigter Node.js-Bezeichner im Format `nodejsNN.x`. |
+| `lambda_role_arn` | ARN der tatsächlich verfügbaren Lambda-Ausführungsrolle mit Vertrauen für Lambda und den benötigten Rechten. |
+| `stack_name` | Freier CloudFormation-Stackname im Konto und in dieser Region. Beginnt mit einem Buchstaben. |
+| `in_bucket`, `out_bucket` | Zwei verschiedene Namen im gemeinsamen S3-Namensraum. Das Projekt verwendet 3–63 Kleinbuchstaben, Ziffern und Bindestriche. Beginnt und endet alphanumerisch. Wählt ein eindeutiges Teamkürzel mit Zufallssuffix. |
+| `function_name` | Freier Lambda-Funktionsname mit bis zu 64 Buchstaben, Ziffern, Unterstrichen oder Bindestrichen. |
+
+`aws sts get-caller-identity` mit der gewählten `--region` prüft die aktive Identität. Region, Runtime, `iam:PassRole` und Ausführungsrechte werden erst durch das tatsächliche Deployment und den anschliessenden Lab-Lauf bestätigt. Die [Architektur](docs/architektur.md) beschreibt die drei Berechtigungssichten.
+
+Legt das zulässig verwendete JPEG oder PNG als `images-local/Porträt Test.jpg` ab oder ersetzt den Pfad im Aufruf. Bildvorschläge und erwartete Resultate stehen im [Testprotokoll](docs/tests.md). Die folgenden Befehle starten den fertigen Dienst aus dem Repository-Wurzelverzeichnis.
 
 ```bash
 python3 -B scripts/init.py
-python3 -B scripts/test.py 'images-local/Testbild 1.jpg'
+python3 -B scripts/test.py 'images-local/Porträt Test.jpg'
 ```
 
-Der Durchstich ist bestanden, wenn das Init-Skript die Komponentennamen ausgibt und der Test «Durchstich erfolgreich» meldet. Verknüpft im Protokoll den Aufruf, den ausgegebenen S3-Schlüssel und den gleichen Schlüssel im CloudWatch-Eintrag `DURCHSTICH`. Haltet Testperson, Region, Datum mit Zeitzone und `git rev-parse HEAD` fest. Der echte Lab-Nachweis ist offen.
+Das Init-Skript gibt Stack-Status, In-Bucket, Out-Bucket, Lambda, Runtime und Modus aus. Der Test zeigt Lauf-ID, Upload, erwartetes Ergebnisobjekt und den lokalen Pfad `results/<Lauf-ID>.json`. Eine erfolgreiche Analyse zeigt die Namen mit `MatchConfidence` oder meldet «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.». Fehler enden mit Exitcode `1`. Fehler bei der Argumenteingabe enden mit Exitcode `2`.
 
-## Berechtigungen und Fehlersuche
+Beide Skripte unterstützen `--config 'Pfad zur Konfiguration.json'`. Beim Test setzt `--timeout 240` das Zeitlimit für das Ergebnis in Sekunden. `--output-dir 'Test Ausgaben'` legt einen anderen lokalen Zielordner fest. Solche Ausgaben gehören ausserhalb von Git.
 
-- Das Lab-Profil braucht Zugriff auf CloudFormation und die Installation der Ressourcen, `iam:PassRole` für die bestehende Rolle, Schreibzugriff in den In-Bucket und `logs:FilterLogEvents` für den Durchstich. Die Rolle muss Lambda vertrauen und CloudWatch-Logs schreiben dürfen.
-- S3 erhält über die Lambda-Ressourcenrichtlinie nur für den vorgesehenen In-Bucket und das Quellkonto die Aufrufberechtigung.
-- Bei `ExpiredToken` die Lab-Zugangsdaten erneuern. Bei einem Stackfehler die im Skript ausgegebenen CloudFormation-Ereignisse prüfen. Bei einem ausbleibenden Logeintrag den S3-Trigger, den Quell-Bucket, die Lambda-Richtlinie und CloudWatch-Logs abgleichen.
+## Erster Durchstich und Wiederholung
 
-## Quellen und Projektschritte
+Verwendet vor der ersten Analyse den Durchstichmodus. `init.py --mode smoke` lädt die minimale Funktion aus `lambda/durchstich.js`. Sie protokolliert den Upload-Schlüssel. Das Testskript prüft den zugehörigen CloudWatch-Eintrag. Erkennung, Out-Bucket-Schreibzugriff und JSON-Download folgen im Analysemodus.
 
-- [AWS Lambda – S3-Ereignisse](https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html) und [S3-Ereignisstruktur](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) erklären Aufrufberechtigung und Schlüsselcodierung.
-- [CloudFormation – Lambda-Code und Paketierung](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-code.html) und [CloudWatch Logs – FilterLogEvents](https://docs.aws.amazon.com/cli/latest/reference/logs/filter-log-events.html) erklären Deployment und Logabfrage.
-- [KI-Nutzung für den technischen Startstand](docs/ki-nutzung.md)
+```bash
+python3 -B scripts/init.py --mode smoke
+python3 -B scripts/test.py --mode smoke 'images-local/Porträt Test.jpg'
+python3 -B scripts/init.py
+```
 
-Nach dem Lab-Durchstich folgen die Erkennung und vollständige JSON-Ausgabe, der End-to-End-Test und die Korrekturen aus den realen Testläufen. Die zuständigen Teammitglieder dokumentieren und committen ihre geprüften Beiträge unter ihren eigenen Konten.
+Führt den letzten Init-Aufruf mit derselben Konfiguration erneut aus. Ein bereits aktueller Stack ist ein erfolgreiches Ergebnis. Nach einem korrigierbaren Fehler im Status `CREATE_FAILED` oder `UPDATE_FAILED` korrigiert ihr die Ursache und wiederholt denselben Aufruf. CloudFormation behält dabei erfolgreich bereitgestellte Ressourcen.
+
+Führt den vollständigen Test zweimal mit derselben Datei aus. Beide Aufrufe müssen unterschiedliche Lauf-IDs, S3-Objekte und lokale Ergebnisse zeigen. Für den Versuch mit anderen Ressourcennamen verwendet ihr eine zweite `*.local.json` mit neuem Stacknamen und neuen Namen für beide Buckets und Lambda. So bleibt der erste Stack mit seinen Testdaten verfügbar. Haltet beide Konfigurationen und die tatsächlich erzeugten Ressourcen im [Testprotokoll](docs/tests.md) fest, soweit sie für die Abnahme nötig sind.
+
+## Fehlerdiagnose
+
+| Beobachtung | Prüfschritt |
+|---|---|
+| `ExpiredToken` oder keine aktive Identität | Lab-Sitzung prüfen, temporäre Daten samt Session-Token erneuern und `aws sts get-caller-identity` für die gewählte Region wiederholen. |
+| `AccessDenied` bei Init | Den ausgegebenen Befehl für CloudFormation-Ereignisse verwenden. Die konkrete API-Aktion und die verwendete Lab-Identität prüfen. Bei Fehlern zu `PassRole` oder Vertrauen die konfigurierte Ausführungsrolle prüfen. |
+| Name existiert bereits oder `HeadBucket` meldet `403` | Konto und erlaubte Region prüfen. `403` kann auf einen fremden Bucket oder fehlenden Zugriff deuten. Im Zweifelsfall einen eindeutigen freien Namen verwenden. Bestehende Fremdressourcen werden nicht übernommen. |
+| Upload gelingt, Ergebnis bleibt aus | Den ausgegebenen S3-Schlüssel mit der Benachrichtigung im In-Bucket und den Lambda-Logs abgleichen. Mit `aws s3api get-bucket-notification-configuration` und `aws lambda get-policy` jeweils Region, Ziel-Funktion, Quell-Bucket und Quellkonto prüfen. |
+| Lambda meldet Analyse- oder Schreibfehler | Den markierten Upload und die konkrete Fehlermeldung in CloudWatch suchen. Die Rolle auf `s3:GetObject`, `rekognition:RecognizeCelebrities` und `s3:PutObject` für die jeweiligen Ressourcen prüfen. Ein Fehler erzeugt keine erfolgreiche Analyseantwort. |
+| `GetObject` meldet `403` während des Tests | Leserecht auf `results/` und `s3:ListBucket` für den Out-Bucket prüfen. Ohne Listenrecht kann S3 auch für ein noch nicht vorhandenes Objekt `403` zurückgeben. |
+
+## Projektnachweise
+
+- [Architektur, Datenfluss, Berechtigungen und technische Quellen](docs/architektur.md)
+- [Testfälle, Wiederholungen und frischer Checkout](docs/tests.md)
+- [Zeitplanung, Zuständigkeiten und Abnahme A1–C4](docs/abnahme.md)
+- [KI-Nutzung pro Komponente](docs/ki-nutzung.md)

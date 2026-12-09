@@ -1,6 +1,6 @@
 {
-  "region": "REGION-AUS-DEM-LAB",
-  "runtime": "NODEJS-RUNTIME-AUS-DEM-LAB",
+  "region": "us-east-1",
+  "runtime": "nodejs22.x",
   "lambda_role_arn": "ARN-DER-TATSAECHLICHEN-LAMBDA-ROLLE",
   "stack_name": "gbs-fr-team-a",
   "in_bucket": "gbs-fr-team-a-eigenes-kuerzel-in",

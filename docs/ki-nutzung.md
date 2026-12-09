@@ -1,12 +1,20 @@
-# KI-Nutzung im ersten Meilenstein
+# KI-Nutzung pro Komponente
 
-Stand 9. Dezember 2026. Codex erstellt den technischen Startstand. Die Gruppe ergänzt, was sie übernimmt und tatsächlich selbst prüft, ändert oder entscheidet.
+Stand 9. Dezember 2026. Codex erstellte diese Projektfassung. Die Gruppe trägt bei der Übernahme den tatsächlich verwendeten Anteil, eigene Änderungen und belegte Prüfungen ein. Der Stand der Gruppenübernahme ist offen.
 
-| Komponente und Datei | Tool | Zweck und Umfang | Tatsächlich übernommener Anteil | Eigene Anpassungen | Menschliche Prüfung |
+| Komponente und Datei | Tool | Zweck und Umfang der Hilfe | Tatsächlich übernommener Anteil | Eigene Anpassungen und Entscheidungen | Menschliche Prüfung mit Nachweis |
 |---|---|---|---|---|---|
-| Auftragsabgleich und README | Codex | Offizielles Raster geprüft und erster Lab-Schritt beschrieben | Gruppenübernahme offen | Offen | Offen |
-| Minimaler Lambda-Handler · `lambda/durchstich.js` | Codex | S3-Aufruf und Schlüssel protokollieren | Gruppenübernahme offen | Offen | Offen |
-| Infrastruktur und Konfiguration · `infra/`, `config/` | Codex | Vorlage und Parameter für Buckets, Lambda und Aufrufberechtigung vorbereitet | Gruppenübernahme offen | Lab-Werte offen | Offen |
-| Init- und Testskript · `scripts/` | Codex | Deployment, Upload und Prüfung des Logeintrags implementiert | Gruppenübernahme offen | Offen | Offen |
-| Git und Projektaufteilung | Codex | Ersten technischen Meilenstein separat vorbereitet | Gruppenübernahme offen | GitHub-Schulaccount und schrittweises Vorgehen vorgegeben | Offen |
-| Masterprompt | Frühere Tools offen, Codex für den Auftragsabgleich | Vorgaben aus dieser Unterhaltung mit dem offiziellen Raster abgeglichen | Offen | Angaben zur früheren KI-Nutzung durch die Gruppe ergänzen | Offen |
+| Masterprompt und Ausgangsauftrag im Chat | Tool für frühere Erstellung offen, Codex in diesem Chat | Nutzerbriefing als Grundlage für Planung und Abnahme verwendet und mit dem Originalauftrag abgeglichen. Frühere KI-Beiträge am Masterprompt von der Gruppe ergänzen. | Übertragene Anforderungen im Entwurf sichtbar, endgültige Übernahme offen | Gruppenauftrag stammt aus dem Chat | Offen |
+| Planung und Raster · `docs/abnahme.md` | Codex | Drei Doppelstunden, Rollenvorschlag, Abnahmeliste und Prüfvorbereitung entworfen | Offen | Teamrollen, Termine und echte Beiträge offen | Offen |
+| Architektur · `docs/architektur.md` | Codex | Datenfluss, IaC-Variante, Berechtigungssichten und Zuordnung der Ergebnisse vorgeschlagen | Offen | Freigabe der Gruppe sowie Lab-Region, Runtime und Rolle offen | Offen |
+| Lambda · `lambda/durchstich.js`, `lambda/index.js` | Codex | Minimale Funktion zur Protokollierung für den Durchstich sowie JavaScript-Code für S3-Records, Erkennung, Ausgabe, Fehler und Wiederholung erstellt | Offen | Offen | Offen |
+| IaC · `infra/stack.json`, `config/project.example.json` | Codex | CloudFormation-Ressourcen, Parameter und Sicherheitskonfiguration erstellt | Offen | Offen | Offen |
+| Init · `scripts/init.py`, `scripts/common.py` | Codex | CLI-Anbindung, Konfiguration, Deployment, Wiederholung und Diagnose erstellt | Offen | Offen | Offen |
+| Test · `scripts/test.py`, `scripts/common.py` | Codex | Upload, Zuordnung, begrenztes Polling, JSON-Prüfung und Ausgabe erstellt | Offen | Offen | Offen |
+| Dokumentation und Git-Dateien · `README.md`, `docs/`, `.gitignore`, `.gitattributes` | Codex | Anleitung, Nachweisstruktur und reproduktionsrelevante Git-Einstellungen erstellt | Offen | Offen | Offen |
+| Diagramm · `docs/diagramme/datenfluss.svg` | Codex | Architekturdiagramm gezeichnet und beschriftet | Offen | Offen | Offen |
+| Testplanung · `docs/tests.md` | Codex | Bildvorschläge recherchiert, Soll-Fälle und Nachweisfelder vorbereitet | Offen | Endgültige Bildwahl und Sollwerte offen | Offen |
+| Lokale Prüfung und Fehlersuche · `docs/tests.md` | Codex | Lokale Codeprüfungen und Ersatzantworten für AWS verwendet. Diagnosehinweise dokumentiert. | Offen | Lab-Fehlersuche durch die Gruppe offen | Offen |
+| Auftragsabgleich und GitHub-Einrichtung · `docs/abnahme.md`, Repository | Codex | Offiziellen GBS-Auftrag mit allen zehn Rasterkriterien gelesen. Private Repository-Einrichtung im Schulaccount und Anpassung der Projektfassung an den frühen Durchstich. | Auftragsabgleich in der Abnahmeliste dokumentiert, Übernahme durch die Gruppe offen | Repository-Account `laurin-gbssg` vorgegeben | Offen |
+
+«Keine KI verwendet» wird erst nach Bestätigung der Gruppe für die betreffende Komponente eingetragen.

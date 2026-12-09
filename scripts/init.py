@@ -113,7 +113,7 @@ def install(aws, account, config, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--config', type=Path, default=DEFAULT_CONFIG)
-    parser.add_argument('--mode', choices=('smoke', 'analyse'), default='smoke')
+    parser.add_argument('--mode', choices=('smoke', 'analyse'), default='analyse')
     args = parser.parse_args()
     config = load_config(args.config)
     aws = Aws(config['region'])

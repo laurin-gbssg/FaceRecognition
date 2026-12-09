@@ -1,6 +1,6 @@
 """Gemeinsame Konfiguration und AWS-CLI-Aufrufe für Linux.
 
-Erstellt mit Codex am 09.12.2026. Quellen und Herkunft siehe README.md.
+Erstellt mit Codex am 09.12.2026. Quellen und Projektbeiträge siehe docs/.
 """
 
 import json
