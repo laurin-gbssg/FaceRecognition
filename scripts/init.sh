@@ -4,41 +4,28 @@
 # Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
 # Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
 # Quellen: https://docs.aws.amazon.com/cli/latest/reference/cloudformation/create-stack.html
-#          https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html
+#          https://docs.aws.amazon.com/cli/latest/reference/cloudformation/wait/
 
 source "$(dirname "$0")/common.sh"
 
-# --- Argumente lesen --------------------------------------------------------
 CONFIG=$DEFAULT_CONFIG
-while (( $# )); do
-    case $1 in
-        --config) CONFIG=${2:?--config braucht einen Dateipfad}; shift 2 ;;
-        *) die "Unbekanntes Argument: $1" ;;
-    esac
-done
+[[ ${1:-} == --config ]] && CONFIG=${2:?--config braucht einen Dateipfad}
 
 # --- 1. Beim ersten Start die lokale Konfiguration erstellen ----------------
-if [[ $CONFIG == "$DEFAULT_CONFIG" && ! -e $CONFIG ]]; then
+if [[ $CONFIG == "$DEFAULT_CONFIG" && ! -f $CONFIG ]]; then
     EXAMPLE="$ROOT/config/project.example.json"
     REGION=$(jq -r .region "$EXAMPLE")
-
     # ARN der vorhandenen LabRole auslesen.
-    if ! aws_run iam get-role --role-name LabRole; then
+    aws_run iam get-role --role-name LabRole ||
         die "$ERR"$'\n''Tragt die Rolle manuell in config/project.local.json ein. Siehe README.md.'
-    fi
     ROLE=$(jq -r .Role.Arn <<<"$OUT")
-
     # Namen aus dem Hash der Rollen-ARN: pro Lab-Konto immer gleich,
     # ohne die Kontonummer selbst zu zeigen.
     PREFIX="gbs-fr-$(printf '%s' "$ROLE" | sha256sum | cut -c1-12)"
     jq --arg role "$ROLE" --arg p "$PREFIX" '
         .lambda_role_arn = $role | .stack_name = $p | .function_name = "\($p)-analyse"
-        | .in_bucket = "\($p)-in" | .out_bucket = "\($p)-out"' "$EXAMPLE" >"$TMP/config.json"
-
-    # "ln" schlägt fehl, wenn die Datei schon existiert (z. B. paralleler Init).
-    # So wird eine vorhandene Konfiguration nie überschrieben.
-    ln "$TMP/config.json" "$CONFIG" 2>/dev/null &&
-        echo 'Lokale Konfiguration erstellt: config/project.local.json'
+        | .in_bucket = "\($p)-in" | .out_bucket = "\($p)-out"' "$EXAMPLE" >"$CONFIG"
+    echo 'Lokale Konfiguration erstellt: config/project.local.json'
 fi
 
 # --- 2. Konfiguration und Anmeldung prüfen ----------------------------------
@@ -46,38 +33,32 @@ load_config "$CONFIG"
 check_identity
 echo "AWS-Identität geprüft, Zielregion: $REGION"
 
-# Bei Stackfehlern zeigt dieser Befehl die Ursache in den CloudFormation-Ereignissen.
-HINT="Ursache prüfen: aws cloudformation describe-stack-events --stack-name $STACK --max-items 15 --region $REGION"
-
-# --- 3. Vorhandenen Stack prüfen --------------------------------------------
-read_stack "$STACK"
-if [[ -n $STACK_JSON ]]; then
-    STATUS=$(stack_field .StackStatus)
-    [[ " $STACK_READY CREATE_FAILED UPDATE_FAILED " == *" $STATUS "* ]] ||
-        die "Stack $STACK ist in Status $STATUS. Prüft zuerst seine Stack-Ereignisse."
+# --- 3. Neu erstellen oder bestehenden Stack aktualisieren? -----------------
+if aws_run cloudformation describe-stacks --stack-name "$STACK"; then
+    ACTION=update
     # Bucket- und Funktionsnamen lassen sich in einem bestehenden Stack nicht ändern.
-    OLD_NAMES=$(stack_field '[.Parameters[] | {(.ParameterKey): .ParameterValue}] | add
-                             | "\(.InBucketName) \(.OutBucketName) \(.FunctionName)"')
+    OLD_NAMES=$(jq -r '.Stacks[0].Parameters | map({(.ParameterKey): .ParameterValue}) | add
+                       | "\(.InBucketName) \(.OutBucketName) \(.FunctionName)"' <<<"$OUT")
     [[ $OLD_NAMES == "$IN_BUCKET $OUT_BUCKET $FUNCTION" ]] ||
-        die 'Für andere Komponentennamen braucht es eine separate Konfiguration mit neuem Stacknamen.'
-else
-    # Neuer Stack: Beide Bucketnamen müssen frei sein (404 = existiert nicht).
+        die 'Für andere Komponentennamen braucht es eine eigene Konfiguration mit neuem Stacknamen.'
+elif [[ $ERR == *'does not exist'* ]]; then
+    ACTION=create
+    # Bucketnamen sind weltweit eindeutig: Beide müssen frei sein (404 = existiert nicht).
     for BUCKET in "$IN_BUCKET" "$OUT_BUCKET"; do
-        if aws_run s3api head-bucket --bucket "$BUCKET" --expected-bucket-owner "$ACCOUNT"; then
-            die "Bucket $BUCKET existiert bereits ausserhalb dieses Stacks. Wählt einen freien Namen."
-        fi
+        aws_run s3api head-bucket --bucket "$BUCKET" &&
+            die "Bucket $BUCKET existiert bereits. Wählt einen freien Namen."
         [[ $CODE == 404 ]] || die "Bucketname $BUCKET nicht als frei prüfbar: $ERR"
     done
+else
+    die "$ERR"
 fi
 
 # --- 4. Vorlage vorbereiten -------------------------------------------------
 # Der Lambda-Code wird direkt in die Vorlage eingesetzt (Inline-Code).
-jq -cj --rawfile code "$ROOT/lambda/index.js" '.Resources.AnalyseFunction.Properties.Code.ZipFile = $code' \
+jq --rawfile code "$ROOT/lambda/index.js" '.Resources.AnalyseFunction.Properties.Code.ZipFile = $code' \
     "$ROOT/infra/stack.json" >"$TMP/stack.json"
-(( $(wc -c <"$TMP/stack.json") <= 51200 )) ||
-    die 'CloudFormation-Vorlage überschreitet 51 200 Bytes für TemplateBody.'
 
-# Parameter für die Vorlage (siehe "Parameters" in infra/stack.json).
+# Werte für die Parameter der Vorlage (siehe "Parameters" in infra/stack.json).
 PARAMS=$(jq -nc --arg rt "$RUNTIME" --arg role "$ROLE_ARN" --arg in "$IN_BUCKET" \
               --arg out "$OUT_BUCKET" --arg fn "$FUNCTION" '[
     {ParameterKey: "Runtime",       ParameterValue: $rt},
@@ -86,58 +67,19 @@ PARAMS=$(jq -nc --arg rt "$RUNTIME" --arg role "$ROLE_ARN" --arg in "$IN_BUCKET"
     {ParameterKey: "OutBucketName", ParameterValue: $out},
     {ParameterKey: "FunctionName",  ParameterValue: $fn}]')
 
-# Zufälliger Token: so erkennen wir später genau die Ereignisse dieses Aufrufs.
-TOKEN=$(tr -d - </proc/sys/kernel/random/uuid)
-ARGS=(--template-body "file://$TMP/stack.json" --disable-rollback
-      --client-request-token "$TOKEN" --parameters "$PARAMS")
-
-# --- 5. Stack erstellen oder aktualisieren ----------------------------------
-if [[ -n $STACK_JSON ]]; then
-    TARGET=UPDATE_COMPLETE
-    if ! aws_run cloudformation update-stack --stack-name "$(stack_field .StackId)" "${ARGS[@]}"; then
-        # Keine Änderung nötig: Stack ist bereits aktuell.
-        if [[ $ERR == *'No updates are to be performed.'* && " $STACK_READY " == *" $STATUS "* ]]; then
-            echo 'Stack entspricht bereits der Konfiguration.'
-            TARGET=''
-        else
-            echo "$HINT" >&2; die "$ERR"
-        fi
-    fi
+# --- 5. Stack erstellen oder aktualisieren und auf das Ende warten ----------
+# --disable-rollback behält bei Fehlern die bereits erstellten Ressourcen.
+if aws_run cloudformation "$ACTION-stack" --stack-name "$STACK" \
+        --template-body "file://$TMP/stack.json" --parameters "$PARAMS" --disable-rollback; then
+    echo "CloudFormation läuft ($ACTION), bitte warten ..."
+    aws --region "$REGION" cloudformation wait "stack-$ACTION-complete" --stack-name "$STACK" ||
+        die "CloudFormation fehlgeschlagen. Ursache: aws cloudformation describe-stack-events --stack-name $STACK --max-items 15 --region $REGION"
+elif [[ $ERR == *'No updates are to be performed.'* ]]; then
+    echo 'Stack entspricht bereits der Konfiguration.'      # Wiederholter Aufruf ohne Änderung
 else
-    TARGET=CREATE_COMPLETE
-    aws_run cloudformation create-stack --stack-name "$STACK" --tags "Key=Project,Value=$STACK_TAG" "${ARGS[@]}" ||
-        { echo "$HINT" >&2; die "$ERR"; }
+    die "$ERR"
 fi
 
-# --- 6. Warten, bis CloudFormation fertig ist (max. 15 Minuten) -------------
-if [[ -n $TARGET ]]; then
-    STACK_ID=$(jq -r .StackId <<<"$OUT")
-    LAST=''
-    END=$((SECONDS + 900))
-    while :; do
-        (( SECONDS < END )) || { echo "$HINT" >&2; die 'CloudFormation nach 15 Minuten noch nicht fertig.'; }
-        aws_must cloudformation describe-stack-events --stack-name "$STACK_ID" --no-paginate
-        # Neuestes Ereignis des Stacks selbst, das zu unserem Token gehört.
-        # Ausgabe: "STATUS<Tab>GRUND", oder leer, falls noch keins da ist.
-        EVENT=$(jq -r --arg t "$TOKEN" --arg id "$STACK_ID" 'first(.StackEvents[]
-            | select(.ClientRequestToken == $t and .PhysicalResourceId == $id
-                     and .ResourceType == "AWS::CloudFormation::Stack")
-            | "\(.ResourceStatus)\t\(.ResourceStatusReason // "siehe Stack-Ereignisse")") // ""' <<<"$OUT")
-        IFS=$'\t' read -r STATUS REASON <<<"$EVENT"
-        [[ -n $STATUS && $STATUS != "$LAST" ]] && echo "Stack-Status: $STATUS"
-        LAST=$STATUS
-
-        if [[ $STATUS == "$TARGET" ]]; then
-            read_stack "$STACK_ID"
-            [[ $(stack_field .StackStatus) == "$TARGET" ]] && break
-        elif [[ -n $STATUS && $STATUS != *_IN_PROGRESS ]]; then
-            echo "$HINT" >&2
-            die "CloudFormation meldet $STATUS: $REASON"
-        fi
-        sleep 5
-    done
-fi
-
-# --- 7. Ergebnis anzeigen ---------------------------------------------------
-echo "Stack: $(stack_field .StackName) ($(stack_field .StackStatus))"
-stack_field '.Outputs[]? | "\(.OutputKey): \(.OutputValue)"'
+# --- 6. Namen der Komponenten ausgeben --------------------------------------
+aws_must cloudformation describe-stacks --stack-name "$STACK"
+jq -r '.Stacks[0] | "Stack: \(.StackName) (\(.StackStatus))", (.Outputs[] | "\(.OutputKey): \(.OutputValue)")' <<<"$OUT"

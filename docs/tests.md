@@ -40,25 +40,9 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 - [E2E-01](nachweise/lab-aufzeichnungen.md#e2e-01) und [E2E-01-R](nachweise/lab-aufzeichnungen.md#e2e-01-r) nutzten dasselbe Foto. Beide Tests lieferten ein eigenes Ergebnis mit unterschiedlichem S3-Schlüssel. Die fachliche Fehlzuordnung ist in beiden Läufen dokumentiert.
 - [Abgleich von Lambda-Logs, JSON und Terminal](nachweise/ressourcen.md#gleiche-ergebnisse-in-cloudwatch-json-und-testkonsole) für Nulltreffer, zwei Treffer und Einzelporträt.
 
-## Gruppenläufe erfassen
-
-Für A1 folgt ein unabhängiges Teammitglied der README ab frischem Checkout ohne mündliche Hilfe. Für A2 dokumentiert die Gruppe mindestens drei eigene End-to-End-Läufe mit je einem direkt im Terminal erstellten Screenshot. Haltet je Lauf Test-ID und Zweck, Testperson, Zeitpunkt mit Zeitzone, Commit, Region, Bildquelle und Nutzung, Befehl, S3-Schlüssel, Soll, Ist, Fazit sowie Massnahme oder Empfehlung fest. Der Screenshot zeigt Befehl und passende Ausgabe. Prüft ihn vor dem Commit auf Zugangsdaten.
-
-Ergänzt die unabhängige A1/A4-Probe unter «Installation und Wiederholung». Haltet in einem Eintrag Person, Datum mit Zeitzone, Commit, Region und ausgeführte Befehle fest. Notiert die Status und Namen der beiden Init-Aufrufe, beide Lauf-IDs und JSON-Pfade sowie allfällige Stolperstellen, Korrekturen und Nachprüfungen. Verlinkt die tatsächliche Terminalausgabe oder Screenshots.
-
-Kopiert diese Felder pro neuem Lauf unter «Gruppenläufe». Verlinkt den Screenshot unter `docs/nachweise/` direkt beim jeweiligen Ergebnis. Schreibt im Begleittext, was die Ausgabe belegt. Öffnet danach die gerenderte Seite auf GitHub und die A4-Druckvorschau. Befehl, Lauf-ID und Treffer oder Nulltreffer-Meldung müssen lesbar sein.
-
-| Feld | Eintrag |
-|---|---|
-| Test-ID und Zweck | Eindeutige ID und geprüfter Fall. |
-| Testperson und Rahmen | Name, Datum, Zeit mit Zeitzone, Commit, Region und Besonderheiten. |
-| Eingabe und Ablauf | Bild mit Quelle und Nutzungsangabe, tatsächlicher Befehl und Lauf-ID. |
-| Soll | Erwartete Treffer, erwartete JSON-Datei und Verhalten. |
-| Ist | Namen und Werte oder Fehlermeldung, Ergebnisort und gegebenenfalls Exitcode. |
-| Nachweis | Relativer Link zum echten Terminal-Screenshot und Hinweis auf die entscheidende Ausgabe. |
-| Ergebnis und Massnahme | Soll-Ist-Vergleich, Bestanden/Fehlgeschlagen/Offen, Begründung und nächster Schritt. |
-
 ## Gruppenläufe
+
+TEAM-01 bis TEAM-03 liefen mit der Python-Fassung der Skripte (Commits `0d035c5` und `52f3e4e`). Seit Commit `c7870b4` sind die Skripte in Bash geschrieben. Die Läufe mit der Bash-Fassung und der vereinfachten Lambda-Funktion folgen als TEAM-04 bis TEAM-06.
 
 Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die drei Bildtest-Aufrufe des Projektmitglieds `laurin` unter Ubuntu in WSL bei Commit `0d035c5` bereits an `sts get-caller-identity` mit `InvalidClientTokenId`. In diesen Versuchen wurde kein Bild hochgeladen. Nach erneuter Anmeldung mit den Lab-Werten lief TEAM-01 erfolgreich. Bei diesem Fehler prüfen wir künftig zuerst die AWS-Identität.
 

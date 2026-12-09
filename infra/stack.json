@@ -54,10 +54,7 @@
         "Timeout": 90,
         "LoggingConfig": { "LogFormat": "Text" },
         "Code": { "ZipFile": "" },
-        "Environment": { "Variables": {
-          "IN_BUCKET": { "Ref": "InBucketName" },
-          "OUT_BUCKET": { "Ref": "OutBucket" }
-        } }
+        "Environment": { "Variables": { "OUT_BUCKET": { "Ref": "OutBucket" } } }
       }
     },
     "InvokeFromInBucket": {

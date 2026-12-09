@@ -50,4 +50,4 @@ Der Test erlaubt `--timeout` in Sekunden und `--output-dir` für die heruntergel
 | Bucketname vergeben | Einen eindeutigen Namen im gemeinsamen S3-Namensraum wählen. Bei `403` im Bucket-Preflight auch Konto und Rechte prüfen. |
 | Upload vorhanden, JSON fehlt | Den S3-Schlüssel im Lambda-Log suchen. In-Bucket-Trigger, Aufrufberechtigung und Ausführungsrolle prüfen. Der Test zeigt bei Downloadfehlern den Befehl zur Logabfrage. |
 
-[Architektur und AWS-Quellen](docs/architektur.md) · [Erklärung für die Einzelprüfung](docs/architektur.md#einzelprüfung-am-6-januar) · [Lab-Tests](docs/tests.md) · [KI-Nutzung](docs/ki-nutzung.md) · [Abnahme](docs/abnahme.md)
+[Architektur und AWS-Quellen](docs/architektur.md) · [Erklärung für die Einzelprüfung](docs/architektur.md#einzelprüfung-am-6-januar) · [Lab-Tests](docs/tests.md) · [KI-Nutzung](docs/ki-nutzung.md) · [Projektorganisation](docs/abnahme.md)
