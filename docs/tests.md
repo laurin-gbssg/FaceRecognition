@@ -50,13 +50,11 @@ Ergänzt die unabhängige A1/A4-Probe unter «Installation und Wiederholung». H
 
 | Test | Soll |
 |---|---|
-| TEAM-02 · Nulltreffer | Klare Nulltreffer-Meldung, eigene JSON-Datei und leere Liste `CelebrityFaces`. |
 | TEAM-03 · Mehrpersonenbild | Jeff Bezos und Lauren Sánchez mit `MatchConfidence` sowie eine eigene JSON-Datei. Die frühere AWS-Antwort verwendete «Laura Sánchez». |
 
-Führt die Befehle einzeln aus und lasst jeweils den vollständigen Lauf im Terminal sichtbar.
+Lasst den vollständigen Lauf im Terminal sichtbar.
 
 ```bash
-date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png
 date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg
 ```
 
@@ -89,3 +87,17 @@ Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die d
 ![Echter Terminal-Screenshot von TEAM-01 mit Befehl, Zeitpunkt, Commit, Lauf-ID und Ergebnis](nachweise/team-01-jeff-bezos.png)
 
 *TEAM-01 zeigt die Übereinstimmung von Testlauf und Ergebnis. Die Lauf-ID steht im Upload-Schlüssel und im Namen der lokalen JSON-Datei.*
+
+### TEAM-02 · Nulltreffer
+
+| Feld | Nachweis |
+|---|---|
+| Testperson und Rahmen | Laurin (Terminalkonto `laurin`), 9. Dezember 2026, 11:19:46 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit [`52f3e4e`](https://github.com/laurin-gbssg/FaceRecognition/commit/52f3e4e4a261321c7ddbb83bd2e9dc5e5c087f7f). |
+| Eingabe und Ablauf | [Einfarbiges Testbild aus dem Projekt](#testbilder). Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png`. Lauf-ID `510e070d9fd54ee5be86074d9f77ce93`. |
+| Soll | Die Analyse endet erfolgreich ohne Treffer. Sie liefert eine JSON-Datei für diesen Upload mit leerem `CelebrityFaces`. |
+| Ist | Das Terminal meldete «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.» Die Datei `results/510e070d9fd54ee5be86074d9f77ce93.json` enthält leere Listen für `CelebrityFaces` und `UnrecognizedFaces`. [Heruntergeladene Analyseantwort](nachweise/team-02-nulltreffer.json) |
+| Ergebnis und Massnahme | Bestanden. Meldung und JSON entsprechen dem Soll. Das einfarbige Bild bleibt der Kontrollfall für eine erfolgreiche Analyse ohne Treffer. |
+
+![Terminal-Screenshot von TEAM-02 mit Befehl, Zeitpunkt, Commit, Lauf-ID, Nulltreffer-Meldung und JSON-Pfad](nachweise/team-02-nulltreffer.png)
+
+*TEAM-02 zeigt die erfolgreiche Nulltreffer-Meldung. Die Lauf-ID ordnet die JSON-Datei dem Upload eindeutig zu.*

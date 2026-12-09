@@ -15,3 +15,5 @@ Codex erstellte und versionierte die technische Fassung und führte die ausgewie
 Bei einer Komponente ohne KI setzt die Gruppe nach Prüfung den Vermerk «Keine KI verwendet».
 
 Am 9. Dezember 2026 führte ein Projektmitglied am Terminalkonto `laurin` den Lauf [TEAM-01](tests.md#team-01--einzelporträt-jeff-bezos) selbst aus und lieferte den Terminal-Screenshot. Codex verglich die Ausgabe mit der lokal heruntergeladenen JSON-Datei und formulierte den Protokolleintrag.
+
+Laurin führte am gleichen Tag auch [TEAM-02](tests.md#team-02--nulltreffer) selbst aus und lieferte das Originalbild der Terminalausgabe. Codex glich den Screenshot mit dem S3-Schlüssel und der lokal heruntergeladenen JSON-Datei ab und formulierte den Testeintrag. Screenshot und JSON wurden bytegleich übernommen.
