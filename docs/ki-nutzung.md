@@ -27,7 +27,7 @@ flowchart LR
 - Codex: Fehlermeldungen in [`init.sh`](../scripts/init.sh), Antwortprüfung in [`test.sh`](../scripts/test.sh), [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) mit Screenshots und Abgleich.
 - Claude: Ablehnung unbekannter Argumente, Angaben in [`stack.json`](../infra/stack.json), Hinweis zum Session Token im [README](../README.md#fehlerdiagnose). Geprüft mit `bash -n` und AWS-CLI-Attrappe.
 - Claude: Anleitung zu WSL, Codex CLI und den Blockern (laut Laurin), [Arbeitsprotokoll](abnahme.md#arbeitsprotokoll), Kürzung der Dokumentation mit Mermaid-Diagrammen.
-- Claude: [Abnahme TEAM-07 bis TEAM-09](tests.md#abnahme-nicolas) und [Lauf mit anderen Namen](tests.md#namen-ändern-a4): Ausführung im Lab-Terminal mit Unterstützung von Claude, Ergebnisse von Nicolas geprüft.
+- Claude: [Abnahme TEAM-07 bis TEAM-14](tests.md#abnahme-nicolas), [Lauf mit anderen Namen](tests.md#namen-ändern-a4) und [Nachtest](tests.md#nachtest-nach-der-schlussbereinigung): Ausführung im Lab-Terminal mit Unterstützung von Claude, Ergebnisse von Nicolas geprüft.
 - Claude: Schlussbereinigung im Auftrag von Nicolas: kürzere Antwortprüfung in `test.sh`, Ausgabeordner vor dem Upload prüfen, `stack.json` ohne Standardwert `LoggingConfig`, Protokolle der Python-Entwicklungsläufe durch eine Zusammenfassung in `tests.md` ersetzt (Originale in der Git-Historie).
 
 Unbekannte Nutzung bleibt als offen vermerkt. «Keine KI verwendet» steht nur, wenn das Team es bestätigt.

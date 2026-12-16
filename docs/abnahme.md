@@ -11,7 +11,7 @@ flowchart LR
   L[Laurin] --> L1[Planung, erste Fassung mit Codex, Lab-Tests]
   L --> L2[offen: Code-Review und Gegenlesen]
   N[Nicolas] --> N1[Bash-Umstellung, Vereinfachung, Kommentare]
-  N --> N2[Abnahme TEAM-07 bis 09, Lauf mit anderen Namen]
+  N --> N2[Abnahme TEAM-07 bis 14, Lauf mit anderen Namen]
   N --> N3[A4-Druckvorschau der Diagramme geprüft]
   N --> N4[offen: Code-Review]
   X[Codex] --> X1[Technische Abnahme 16.12.]
@@ -43,7 +43,7 @@ Alle Einträge vom 16. Dezember 2026 (MEZ):
 | ab 11:02 | Claude, im Auftrag von Laurin | Dokumentation gekürzt, Mermaid-Diagramme ergänzt, altes SVG ersetzt | A4-Druckvorschau von Nicolas geprüft (siehe unten) |
 | 14:04–14:23 | Nicolas mit Claude | Lab-Terminal: Zugang repariert, frischer Klon, zweimal Init, vier Bildläufe, Lauf mit anderen Namen | [Abnahme Nicolas](tests.md#abnahme-nicolas), alle Exitcode 0 |
 | 14:27 | Nicolas | A4-Druckvorschau (Hochformat) aller 9 Mermaid-Diagramme in README, `architektur.md`, `abnahme.md`, `tests.md` und `ki-nutzung.md` auf GitHub | Alle sichtbar, lesbar, nichts abgeschnitten |
-| 14:36 | Nicolas mit Claude | Schlussbereinigung von Code und Doku, Python-Entwicklungsprotokolle durch Zusammenfassung ersetzt | Nachtest im Lab folgt |
+| 14:36–14:43 | Nicolas mit Claude | Schlussbereinigung von Code und Doku, Python-Entwicklungsprotokolle durch Zusammenfassung ersetzt, Nachtest im Lab | [Nachtest](tests.md#nachtest-nach-der-schlussbereinigung): Init zweimal, drei Bilder und ein Fehlerfall wie erwartet |
 
 ## Abschluss vor der Abgabe
 

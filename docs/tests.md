@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 10: Abnahme Nicolas (16.12.)"]
+  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 14: Abnahme Nicolas (16.12.)"]
 ```
 
 Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu (WSL oder Lab-Terminal), Runtime `nodejs22.x`, Rolle `LabRole`. Die Entwicklungsläufe (E2E) sind unter [Erkenntnisse aus der Entwicklung](#erkenntnisse-aus-der-entwicklung) zusammengefasst.
@@ -113,6 +113,29 @@ Tester: Nicolas, 16. Dezember 2026, Zeiten in MEZ, Commit [`e76eb9c`](https://gi
 ![Init mit anderen Namen](nachweise/nicolas-a4-init.png)
 
 ![TEAM-10](nachweise/nicolas-a4-test.png)
+
+### Nachtest nach der Schlussbereinigung
+
+Tester: Nicolas, 16. Dezember 2026, Zeiten in MEZ, Commit [`e7ce90f`](https://github.com/laurin-gbssg/FaceRecognition/commit/e7ce90f) (vereinfachte Antwortprüfung, geänderte Lambda-Funktion).
+
+| Lauf (Zeit) | Befehl | Lauf-ID | Exit | Soll | Ist | Fazit | Massnahme |
+|---|---|---|---|---|---|---|---|
+| Init 1 (14:40:20) | `bash scripts/init.sh` | – | 0 | Neuen Lambda-Code übernehmen | `UPDATE_COMPLETE` | Bestanden | Keine |
+| Init 2 (14:41:41) | `bash scripts/init.sh` | – | 0 | Keine Änderung | «Stack entspricht bereits der Konfiguration.» | Bestanden | Keine |
+| TEAM-11 (14:42:11) | `bash scripts/test.sh` | `1c7e6b27572646689b356805586b04b8` | 0 | Jeff Bezos | Jeff Bezos, 99.99990844726562 % | Bestanden | Keine |
+| TEAM-12 (14:42:29) | `bash scripts/test.sh testbilder/ohne-gesichter.png` | `0376438ca5c04723a85be6ace8e89dcf` | 0 | Kein Treffer | «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.» | Bestanden | Keine |
+| TEAM-13 (14:42:46) | `bash scripts/test.sh testbilder/bezos-und-sanchez.jpg` | `d7f2c1aea48a442080b06da79c74dd3a` | 0 | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 % | Bestanden | Keine |
+| TEAM-14 (14:43:11) | `bash scripts/test.sh README.md` | – | 1 | Abbruch vor dem Upload | «Die Datei ist weder ein PNG- noch ein JPEG-Bild.» | Bestanden | Keine |
+
+![Nachtest Init 1 und 2](nachweise/nicolas-nachtest-init.png)
+
+![TEAM-11](nachweise/nicolas-team-11.png)
+
+![TEAM-12](nachweise/nicolas-team-12.png)
+
+![TEAM-13](nachweise/nicolas-team-13.png)
+
+![TEAM-14](nachweise/nicolas-team-14.png)
 
 ## Gruppenläufe (Python-Vorgängerfassung)
 
