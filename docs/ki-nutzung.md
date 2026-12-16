@@ -25,3 +25,4 @@ Codex erstellte und versionierte die technische Fassung und dokumentierte die vo
 
 - Codex ergänzte in [`init.sh`](../scripts/init.sh) Fehlermeldungen für die Konfiguration und in [`test.sh`](../scripts/test.sh) die Validierung der Analyseantwort vor dem Speichern.
 - Codex ergänzte die [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) und die [Abgabeschritte](abnahme.md#abschluss-vor-der-abgabe). Laurin gab das Ziel und den Auftrag zur Übernahme ins Repository vor. Die Lab-Nachweise und die menschlichen Reviews werden nach ihrer Durchführung dokumentiert.
+- Claude ergänzte in [`init.sh`](../scripts/init.sh) die Ablehnung unbekannter Argumente, in [`stack.json`](../infra/stack.json) Angaben zu Autoren, Datum und Quellen und im [README](../README.md#fehlerdiagnose) den Hinweis zum Session Token. Geprüft mit `bash -n` und einer lokalen AWS-CLI-Attrappe. Diese Prüfung ersetzt keinen Lab-Test. Menschliches Review offen.
