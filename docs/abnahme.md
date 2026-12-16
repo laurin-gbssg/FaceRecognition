@@ -31,3 +31,10 @@ Bei einem Blocker im Lab halten wir Befehl, Fehlermeldung und konkrete Frage fes
 | [Datenflussdiagramm](architektur.md) | Zeigt den Weg vom Upload über Lambda und Rekognition bis zur JSON-Datei. |
 | Tabellen in [Architektur](architektur.md) und [Tests](tests.md) | Vergleichen Berechtigungen sowie Soll und Ist der Testläufe. |
 | Terminal-Screenshots in den [Gruppenläufen](tests.md#gruppenläufe) | Belegen Befehl, Lauf-ID und Ergebnis jedes Testfalls. |
+
+## Abschluss vor der Abgabe
+
+- Nicolas protokolliert die [Abnahme der Bash-Fassung](tests.md#abnahme-der-bash-fassung) in einem eigenen Commit.
+- Laurin hält sein Review der Skripte und der Anleitung mit Datum, geprüftem Commit, Befund und allfälligen Korrekturen in einem eigenen Commit fest.
+- Beide prüfen die Screenshots, die Lesbarkeit des Datenflussdiagramms auf A4 und die Verweise auf Quellen und KI-Beiträge.
+- Vor der Abgabe prüft Laurin den Zugriff von `frm1971` und sendet den Repository-Link in Teams.
