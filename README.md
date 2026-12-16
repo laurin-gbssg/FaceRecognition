@@ -1,6 +1,12 @@
 # FaceRecognition
 
-Im GBS-Modul 346 «Cloudlösungen konzipieren und realisieren» soll ein Fotoupload automatisch eine Analyse im AWS Learner Lab auslösen. Der private S3-In-Bucket startet die Lambda-Funktion. Sie analysiert das Bild mit Amazon Rekognition `RecognizeCelebrities`, schreibt die vollständige fachliche Antwort als JSON in den privaten Out-Bucket und protokolliert Namen und `MatchConfidence`. Das Testskript zeigt dieselben Werte aus dem JSON an.
+GBS-Modul 346: Ein Fotoupload löst im AWS Learner Lab eine Promi-Erkennung mit Amazon Rekognition aus.
+
+```mermaid
+flowchart LR
+  T[test.sh] -->|Foto| I[(S3 In-Bucket)] -->|Ereignis| L[Lambda] <--> R[Rekognition]
+  L -->|JSON| O[(S3 Out-Bucket)] -->|Namen und MatchConfidence| T
+```
 
 ## Inbetriebnahme
 
