@@ -20,3 +20,8 @@ Codex erstellte und versionierte die technische Fassung und dokumentierte die vo
 - Nicolas: Entscheid für Bash statt Python und für schlanken Code am 9. Dezember 2026. Umsetzung mit Claude, Commits ab `c7870b4`.
 - Laurin und Nicolas tragen weitere Anpassungen und Prüfungen mit Datum und Beleg ein.
 - Der Vermerk «Keine KI verwendet» gilt für Komponenten, bei denen das Team eine vollständige Bearbeitung ohne KI-Beteiligung bestätigt. Unbekannte Nutzung bleibt als offen vermerkt.
+
+## Ergänzungen vom 16. Dezember 2026
+
+- Codex ergänzte in [`init.sh`](../scripts/init.sh) Fehlermeldungen für die Konfiguration und in [`test.sh`](../scripts/test.sh) die Validierung der Analyseantwort vor dem Speichern.
+- Codex ergänzte die [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) und die [Abgabeschritte](abnahme.md#abschluss-vor-der-abgabe). Laurin gab das Ziel und den Auftrag zur Übernahme ins Repository vor. Die Lab-Nachweise und die menschlichen Reviews werden nach ihrer Durchführung dokumentiert.
