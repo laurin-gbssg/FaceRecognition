@@ -5,7 +5,7 @@ Das Diagramm zeigt, wer was beigetragen hat, die Tabelle die Details je Komponen
 ```mermaid
 flowchart LR
   X[Codex] --> P[Python-Fassung, Infrastruktur, Doku, Lab-Abnahme]
-  C[Claude] --> B[Bash-Übertragung, Korrekturen, Anleitungen, Doku-Kürzung]
+  C[Claude] --> B[Bash-Übertragung, Korrekturen, Doku-Kürzung, Ausführung der Abnahme]
   H[Laurin und Nicolas] --> E[Entscheide, eigene Tests, offene Reviews]
 ```
 
