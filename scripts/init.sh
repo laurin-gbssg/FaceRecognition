@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
 # Installiert beide Buckets, Lambda und Trigger per CloudFormation im Lab-Konto.
 # Aufruf: bash scripts/init.sh [--config DATEI]
-# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
-# Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
+# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026, geändert 16.12.2026
+# Erstellt mit Codex, mit Claude nach Bash übertragen und ergänzt (siehe docs/ki-nutzung.md).
 # Quellen: https://docs.aws.amazon.com/cli/latest/reference/cloudformation/create-stack.html
 #          https://docs.aws.amazon.com/cli/latest/reference/cloudformation/wait/
 
 source "$(dirname "$0")/common.sh"
 
 CONFIG=$DEFAULT_CONFIG
-[[ ${1:-} == --config ]] && CONFIG=${2:?--config braucht einen Dateipfad}
+while (( $# )); do
+    case $1 in
+        --config) CONFIG=${2:?--config braucht einen Dateipfad}; shift 2 ;;
+        *)        die "Unbekanntes Argument: $1" ;;   # Tippfehler nicht still ignorieren
+    esac
+done
 
 # --- 1. Beim ersten Start die lokale Konfiguration erstellen ----------------
 if [[ $CONFIG == "$DEFAULT_CONFIG" && ! -f $CONFIG ]]; then
