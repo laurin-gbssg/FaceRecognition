@@ -1,6 +1,6 @@
 # Projektorganisation
 
-Zweiergruppe (mit Lehrperson geklärt), Modul 346. Abgabe 23. Dezember 2026, 23:59 Uhr. Einzelprüfung 6. Januar 2027.
+Zweiergruppe Laurin Polla und Nicolas Rickenbach (mit Lehrperson geklärt), Modul 346. Abgabe 23. Dezember 2026, 23:59 Uhr. Einzelprüfung 6. Januar 2027.
 
 ## Aufgabenverteilung
 

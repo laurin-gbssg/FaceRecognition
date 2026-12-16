@@ -1,5 +1,5 @@
 # Gemeinsame Funktionen für init.sh und test.sh (wird mit "source" geladen).
-# Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
+# Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026
 # Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
 # Quelle: https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-using.html
 
