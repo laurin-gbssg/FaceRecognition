@@ -51,11 +51,12 @@ aws_must s3api put-object --bucket "$IN_BUCKET" --key "$INPUT_KEY" \
     --content-type "$CONTENT_TYPE" --body "$IMAGE"
 
 # --- 5. Auf das Ergebnis warten (alle 3 Sekunden nachsehen) -----------------
-mkdir -p "$OUTPUT_DIR"
+mkdir -p -- "$OUTPUT_DIR" || die "Ausgabeordner konnte nicht angelegt werden: $OUTPUT_DIR"
 RESULT="$OUTPUT_DIR/$RUN_ID.json"
+DOWNLOAD="$TMP/result.json"
 LOG_HINT="Lambda-Logs prüfen: aws logs tail /aws/lambda/$FUNCTION --since 15m --region $REGION"
 END=$((SECONDS + TIMEOUT))
-until aws_run s3api get-object --bucket "$OUT_BUCKET" --key "$RESULT_KEY" "$RESULT"; do
+until aws_run s3api get-object --bucket "$OUT_BUCKET" --key "$RESULT_KEY" "$DOWNLOAD"; do
     # NoSuchKey heisst: Lambda ist noch nicht fertig. Alles andere ist ein echter Fehler.
     [[ $CODE == NoSuchKey ]] || die "$ERR"$'\n'"$LOG_HINT"
     (( SECONDS < END )) || die "Kein Ergebnis innert $TIMEOUT Sekunden."$'\n'"$LOG_HINT"
@@ -63,7 +64,16 @@ until aws_run s3api get-object --bucket "$OUT_BUCKET" --key "$RESULT_KEY" "$RESU
 done
 
 # --- 6. Namen und MatchConfidence übersichtlich ausgeben --------------------
-jq -r 'if .CelebrityFaces == [] then "Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt."
-       else .CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%" end' "$RESULT" ||
-    die "Ergebnis ist kein gültiges JSON: $RESULT"
+SUMMARY=$(jq -ers '
+    if length == 1 and (.[0] | type == "object") then .[0]
+    else error("Genau eine JSON-Antwort erwartet") end
+    | if (.CelebrityFaces | type) != "array" or (.UnrecognizedFaces | type) != "array" then
+        error("Trefferlisten fehlen")
+      elif .CelebrityFaces | any((.Name | type) != "string" or (.MatchConfidence | type) != "number") then
+        error("Treffer ohne Name oder MatchConfidence")
+      elif .CelebrityFaces == [] then "Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt."
+      else [.CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%"] | join("\n")
+      end' "$DOWNLOAD") || die "Ungültige Analyseantwort für Lauf $RUN_ID."
+mv -- "$DOWNLOAD" "$RESULT" || die "Analyseantwort konnte nicht gespeichert werden: $RESULT"
+printf '%s\n' "$SUMMARY"
 echo "JSON-Datei: $RESULT"
