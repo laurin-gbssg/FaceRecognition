@@ -1,6 +1,17 @@
 {
   "AWSTemplateFormatVersion": "2010-09-09",
   "Description": "GBS Modul 346 FaceRecognition",
+  "Metadata": {
+    "Autoren": "Laurin, Nicolas Rickenbach",
+    "Datum": "09.12.2026, geändert 16.12.2026",
+    "Werkzeuge": "Erstellt mit Codex, ergänzt mit Claude (siehe docs/ki-nutzung.md)",
+    "Zweck": "InBucket meldet Uploads an AnalyseFunction, diese schreibt JSON in den OutBucket. InvokeFromInBucket erlaubt S3 den Aufruf und entsteht vor dem Trigger.",
+    "Quellen": [
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-notificationconfiguration.html",
+      "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-lambda-function.html",
+      "https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html"
+    ]
+  },
   "Parameters": {
     "Runtime": { "Type": "String" },
     "LambdaRoleArn": { "Type": "String" },
