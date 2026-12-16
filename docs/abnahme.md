@@ -32,6 +32,22 @@ Bei einem Blocker im Lab halten wir Befehl, Fehlermeldung und konkrete Frage fes
 | Tabellen in [Architektur](architektur.md) und [Tests](tests.md) | Vergleichen Berechtigungen sowie Soll und Ist der Testläufe. |
 | Terminal-Screenshots in den [Gruppenläufen](tests.md#gruppenläufe) | Belegen Befehl, Lauf-ID und Ergebnis jedes Testfalls. |
 
+## Arbeitsprotokoll
+
+| Datum | Wer | Was gemacht wurde | Stand |
+|---|---|---|---|
+| 16. Dezember 2026 | Claude | Repository geprüft und vier kleine Korrekturen in [`init.sh`](../scripts/init.sh), [`stack.json`](../infra/stack.json), [README](../README.md#fehlerdiagnose) und [KI-Nutzung](ki-nutzung.md) committet ([`12d94d4` bis `6390f76`](https://github.com/laurin-gbssg/FaceRecognition/compare/a893c21...6390f76)). Skripte lokal mit einer nachgebauten AWS CLI ausgeführt. | Kein Lab-Test. Die Eingabe in die Ubuntu-VM gelang nicht. |
+| 16. Dezember 2026 | Laurin | Codex CLI in WSL (Ubuntu) heruntergeladen, gemäss eigener Angabe. | Lab-Tests TEAM-04 bis TEAM-06 offen. |
+
+Noch offen: Lehrperson `frm1971` einladen, Abnahme durch Nicolas und Review durch Laurin.
+
+Installation der Codex CLI in WSL nach der [Anleitung von OpenAI](https://learn.chatgpt.com/docs/windows/wsl):
+
+```bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+codex
+```
+
 ## Abschluss vor der Abgabe
 
 - Nicolas protokolliert die [Abnahme der Bash-Fassung](tests.md#abnahme-der-bash-fassung) in einem eigenen Commit.
