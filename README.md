@@ -10,7 +10,7 @@ flowchart LR
 
 ## Inbetriebnahme
 
-Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git und AWS CLI v2. Die Skripte lesen JSON mit `jq`, das der erste Befehl installiert. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
+Startet das AWS Learner Lab und wartet auf den grünen AWS-Status. Ihr braucht Linux (auch WSL mit Ubuntu), Git und AWS CLI v2. Die Skripte lesen JSON mit `jq`, das der erste Befehl installiert. Im Terminal des Learner Labs ist `jq` schon vorhanden, dort entfällt die erste Zeile. Übernehmt unter **AWS Details → AWS CLI → Show** die drei temporären Lab-Werte aus dem Block `[default]` in `~/.aws/credentials` unter Linux. Falls dort bereits ein `[default]`-Profil existiert, aktualisiert seine drei Werte im selben Abschnitt. Führt alle Projektbefehle im gleichen Linux-Terminal aus.
 
 ```bash
 sudo apt install -y jq
@@ -53,6 +53,7 @@ Der Test erlaubt `--timeout` in Sekunden und `--output-dir` für die heruntergel
 |---|---|
 | `ExpiredToken` oder `InvalidClientTokenId` | Alle drei Lab-Werte aktualisieren. Bei falscher Identität auch bestehende `AWS_*`-Variablen oder ein aktives `AWS_PROFILE` prüfen. Danach `aws sts get-caller-identity --region us-east-1` wiederholen. |
 | `InvalidAccessKeyId` nach `aws configure` | `aws configure` fragt den Session Token nicht ab. Den ganzen Block `[default]` inklusive `aws_session_token` in `~/.aws/credentials` einfügen. |
+| `Permission denied` beim Speichern von `~/.aws/credentials` | Ordner und Datei sind schreibgeschützt. `chmod u+w ~/.aws ~/.aws/credentials` ausführen und die drei Werte erneut eintragen. |
 | Zugriff verweigert oder Stackfehler | Die von Init ausgegebenen CloudFormation-Ereignisse abfragen. Aktion, Identität, `iam:PassRole` und Rolle prüfen. |
 | Bucketname vergeben | Einen eindeutigen Namen im gemeinsamen S3-Namensraum wählen. Bei `403` im Bucket-Preflight auch Konto und Rechte prüfen. |
 | Upload vorhanden, JSON fehlt | Den S3-Schlüssel im Lambda-Log suchen. In-Bucket-Trigger, Aufrufberechtigung und Ausführungsrolle prüfen. Der Test zeigt bei Downloadfehlern den Befehl zur Logabfrage. |

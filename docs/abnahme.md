@@ -11,11 +11,12 @@ flowchart LR
   L[Laurin] --> L1[Planung, erste Fassung mit Codex, Lab-Tests]
   L --> L2[offen: Code-Review und Gegenlesen]
   N[Nicolas] --> N1[Bash-Umstellung, Vereinfachung, Kommentare]
-  N --> N2[offen: eigene Abnahme]
+  N --> N2[Abnahme TEAM-07 bis 09, Lauf mit anderen Namen]
+  N --> N3[offen: Code-Review, A4-Druckvorschau]
   X[Codex] --> X1[Technische Abnahme 16.12.]
 ```
 
-Nachweise: [Durchstich](nachweise/durchstich.md), [TEAM-01 bis TEAM-03](tests.md#gruppenläufe), Commits ab `c7870b4`, [Bash-Abnahme](tests.md#abnahme-der-bash-fassung). Offene Beiträge folgen als eigene Commits.
+Nachweise: [Durchstich](nachweise/durchstich.md), [TEAM-01 bis TEAM-03](tests.md#gruppenläufe), Commits ab `c7870b4`, [Bash-Abnahme](tests.md#abnahme-der-bash-fassung), [Abnahme Nicolas](tests.md#abnahme-nicolas). Offene Beiträge folgen als eigene Commits.
 
 ## Zeitplan
 
@@ -39,17 +40,11 @@ Alle Einträge vom 16. Dezember 2026 (MEZ):
 | 10:45–10:49 | Codex | Frischklon, zweimal Init, vier Bildläufe | Alle Exitcode 0 |
 | danach | Codex | Abgleich mit S3 und CloudWatch, [Ressourcenkontrolle](nachweise/bash-ressourcen.json) | Technische Abnahme abgeschlossen |
 | ab 11:02 | Claude, im Auftrag von Laurin | Dokumentation gekürzt, Mermaid-Diagramme ergänzt, altes SVG ersetzt | Prüfung in der A4-Druckvorschau offen |
-
-Installation der Codex CLI in WSL nach der [Anleitung von OpenAI](https://learn.chatgpt.com/docs/windows/wsl):
-
-```bash
-curl -fsSL https://chatgpt.com/codex/install.sh | sh
-codex
-```
+| 14:04–14:23 | Nicolas mit Claude | Lab-Terminal: Zugang repariert, frischer Klon, zweimal Init, vier Bildläufe, Lauf mit anderen Namen | [Abnahme Nicolas](tests.md#abnahme-nicolas), alle Exitcode 0 |
 
 ## Abschluss vor der Abgabe
 
-- Nicolas: eigene Abnahme mit Datum, Commit und Ergebnis committen.
+- Nicolas: Code-Review von `lambda/` und `scripts/` mit Datum, Commit und Befund committen.
 - Laurin: Review von Skripten und Anleitung mit Datum, Commit und Befund committen.
 - Beide: Screenshots, Diagramme in der A4-Druckvorschau, Quellen und KI-Angaben prüfen.
 - Laurin: Zugriff von `frm1971` prüfen und Link per Teams senden.

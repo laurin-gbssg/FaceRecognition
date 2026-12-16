@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 09: Abnahme Nicolas (16.12.)"]
+  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 10: Abnahme Nicolas (16.12.)"]
 ```
 
 Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu (WSL oder Lab-Terminal), Runtime `nodejs22.x`, Rolle `LabRole`. Die früheren Entwicklungsläufe (E2E) stehen mit allen Ausgaben in den [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md), der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) in der Git-Historie.
@@ -99,6 +99,20 @@ Befunde beim Vorgehen nach README:
 ![TEAM-08](nachweise/nicolas-team-08.png)
 
 ![TEAM-09](nachweise/nicolas-team-09.png)
+
+### Namen ändern (A4)
+
+Tester: Nicolas, 16. Dezember 2026, Zeiten in MEZ, Commit [`e76eb9c`](https://github.com/laurin-gbssg/FaceRecognition/commit/e76eb9c). Zweite Konfiguration `config/project.b.local.json` mit Stack, Buckets und Funktion `gbs-fr-0d22a6455f3d-b…` neben dem bestehenden Stack.
+
+| Lauf (Zeit) | Befehl | Lauf-ID | Exit | Soll | Ist | Fazit | Massnahme |
+|---|---|---|---|---|---|---|---|
+| Init 1 (14:20:32) | `bash scripts/init.sh --config config/project.b.local.json` | – | 0 | Neuer Stack mit den neuen Namen | `gbs-fr-0d22a6455f3d-b`, `CREATE_COMPLETE` | Bestanden | Keine |
+| Init 2 (14:22:20) | gleich | – | 0 | Keine Änderung | «Stack entspricht bereits der Konfiguration.» | Bestanden | Keine |
+| TEAM-10 (14:22:34) | `bash scripts/test.sh --config config/project.b.local.json` | `9012bb5baee547eb94c502387be85d99` | 0 | Jeff Bezos über die neuen Buckets | Jeff Bezos, 99.99990844726562 % | Bestanden | Keine |
+
+![Init mit anderen Namen](nachweise/nicolas-a4-init.png)
+
+![TEAM-10](nachweise/nicolas-a4-test.png)
 
 ## Gruppenläufe
 

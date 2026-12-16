@@ -47,7 +47,7 @@ Ein zweiter Aufruf prüft oder aktualisiert denselben Stack. Bei Fehlern bleiben
 
 ## Einzelprüfung am 6. Januar
 
-Übt am [ersten eigenen Lab-Lauf](tests.md#team-01--einzelporträt-jeff-bezos) und erklärt jede Stelle in eigenen Worten.
+Übt an der [Abnahme der Bash-Fassung](tests.md#abnahme-nicolas) und erklärt jede Stelle in eigenen Worten.
 
 | Datei | Kernpunkt |
 |---|---|

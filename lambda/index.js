@@ -1,6 +1,7 @@
 // FaceRecognition – Lambda-Funktion: analysiert Fotos aus dem In-Bucket mit Rekognition
 // und speichert das Ergebnis als JSON im Out-Bucket.
-// Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026 · erstellt mit Codex (siehe docs/ki-nutzung.md)
+// Autoren: Laurin, Nicolas Rickenbach · Datum: 09.12.2026
+// Erstellt mit Codex, mit Claude gekürzt und kommentiert (siehe docs/ki-nutzung.md).
 // Quellen:
 //   https://docs.aws.amazon.com/rekognition/latest/dg/celebrities.html
 //   https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html
