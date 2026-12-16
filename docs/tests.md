@@ -87,3 +87,27 @@ Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die d
 ![Terminal-Screenshot von TEAM-03 mit Befehl, Zeitpunkt, Commit, Lauf-ID, zwei Namen mit MatchConfidence und JSON-Pfad](nachweise/team-03-mehrpersonen.png)
 
 *TEAM-03 zeigt zwei Treffer mit den Werten aus der zum Upload gehörenden JSON-Datei.*
+
+## Abnahme der Bash-Fassung
+
+Nicolas startet mit einem frischen Klon, einem aktiven Learner Lab und der [Inbetriebnahme im README](../README.md#inbetriebnahme). Für eine nachweisbare Erstinstallation muss der gewählte Stack im Lab noch fehlen. Falls der Standardstack schon existiert, nutzt Nicolas ein frisches Lab-Konto oder die im README beschriebene separate Konfiguration. Bestehende Stacks und Daten bleiben dabei erhalten.
+
+```bash
+date -Iseconds && git rev-parse --short HEAD
+bash scripts/init.sh
+bash scripts/init.sh
+bash scripts/test.sh
+bash scripts/test.sh testbilder/ohne-gesichter.png
+bash scripts/test.sh testbilder/bezos-und-sanchez.jpg
+bash scripts/test.sh
+```
+
+Bei einer separaten Konfiguration erhalten alle Init- und Testaufrufe `--config DATEI`. Der erste Init-Aufruf soll die Ressourcen anlegen und die Namen ausgeben. Der zweite soll mit denselben Namen erfolgreich enden. Die beiden Durchläufe mit dem Einzelporträt müssen verschiedene Lauf-IDs und unterschiedliche JSON-Pfade zeigen.
+
+| Fall | Soll | Ist und Nachweis |
+|---|---|---|
+| TEAM-04 · Einzelporträt | Nur Jeff Bezos mit `MatchConfidence`. JSON im Out-Bucket und lokal. Wiederholung mit eigener Lauf-ID. | Offen |
+| TEAM-05 · Nulltreffer | Exitcode 0, Nulltreffer-Meldung und leere `CelebrityFaces`-Liste. | Offen |
+| TEAM-06 · Mehrpersonenbild | Jeff Bezos und Lauren Sánchez mit `MatchConfidence`. Die Namensform «Laura Sánchez» ist bereits als AWS-Ausgabe belegt. | Offen |
+
+Zu jedem Lauf gehören Testperson, Zeit mit Zeitzone, Commit, Exitcode, Erwartung, beobachtetes Ergebnis, Fazit und bei Abweichungen eine Massnahme. Die Screenshots zeigen den Befehl, die Lauf-ID und das Ergebnis. Nicolas prüft auch, ob CloudWatch, die JSON-Datei im Out-Bucket und die Terminalausgabe dieselben Treffer melden. Die [Ressourcenkontrolle](nachweise/ressourcen.md) zeigt die Einstellungen für beide Buckets, die Aufrufberechtigung und die `LabRole`.
