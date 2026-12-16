@@ -12,7 +12,8 @@ flowchart LR
   L --> L2[offen: Code-Review und Gegenlesen]
   N[Nicolas] --> N1[Bash-Umstellung, Vereinfachung, Kommentare]
   N --> N2[Abnahme TEAM-07 bis 09, Lauf mit anderen Namen]
-  N --> N3[offen: Code-Review, A4-Druckvorschau]
+  N --> N3[A4-Druckvorschau der Diagramme geprüft]
+  N --> N4[offen: Code-Review]
   X[Codex] --> X1[Technische Abnahme 16.12.]
 ```
 
@@ -39,12 +40,13 @@ Alle Einträge vom 16. Dezember 2026 (MEZ):
 | vor 10:45 | Laurin mit Claude | Laut Laurin: `~/.aws`-Link ersetzt, `jq` und `gh` installiert, `gh auth login`, Codex mit Netzwerkzugriff neu gestartet | Von Codex bestätigt: `~/.aws` regulär, `gh` (10:43:36) und `jq` (10:43:37) installiert, GitHub und STS erreichbar |
 | 10:45–10:49 | Codex | Frischklon, zweimal Init, vier Bildläufe | Alle Exitcode 0 |
 | danach | Codex | Abgleich mit S3 und CloudWatch, [Ressourcenkontrolle](nachweise/bash-ressourcen.json) | Technische Abnahme abgeschlossen |
-| ab 11:02 | Claude, im Auftrag von Laurin | Dokumentation gekürzt, Mermaid-Diagramme ergänzt, altes SVG ersetzt | Prüfung in der A4-Druckvorschau offen |
+| ab 11:02 | Claude, im Auftrag von Laurin | Dokumentation gekürzt, Mermaid-Diagramme ergänzt, altes SVG ersetzt | A4-Druckvorschau von Nicolas geprüft (siehe unten) |
 | 14:04–14:23 | Nicolas mit Claude | Lab-Terminal: Zugang repariert, frischer Klon, zweimal Init, vier Bildläufe, Lauf mit anderen Namen | [Abnahme Nicolas](tests.md#abnahme-nicolas), alle Exitcode 0 |
+| 14:27 | Nicolas | A4-Druckvorschau (Hochformat) aller 9 Mermaid-Diagramme in README, `architektur.md`, `abnahme.md`, `tests.md` und `ki-nutzung.md` auf GitHub | Alle sichtbar, lesbar, nichts abgeschnitten |
 
 ## Abschluss vor der Abgabe
 
 - Nicolas: Code-Review von `lambda/` und `scripts/` mit Datum, Commit und Befund committen.
 - Laurin: Review von Skripten und Anleitung mit Datum, Commit und Befund committen.
-- Beide: Screenshots, Diagramme in der A4-Druckvorschau, Quellen und KI-Angaben prüfen.
+- Beide: Screenshots, Quellen und KI-Angaben prüfen.
 - Laurin: Zugriff von `frm1971` prüfen und Link per Teams senden.

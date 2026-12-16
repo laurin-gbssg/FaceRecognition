@@ -13,7 +13,7 @@ flowchart LR
 |---|---|---|---|---|
 | Masterprompt und Planung · [Projektorganisation](abnahme.md) | Codex | Abgleich mit dem Auftrag, Aufgabenübersicht; KI-Hilfe beim Masterprompt selbst offen | Wunsch nach einfachem Linux-Ablauf, Zweiergruppe | Freigabe laut Laurin mit Lehrperson geklärt |
 | Architektur · [Datenfluss und Rechte](architektur.md) | Codex, Claude | Datenfluss und Rechte beschrieben; Claude: Kürzung und Mermaid-Diagramme | offen | offen |
-| Diagramme (Mermaid) in README und `docs/` | Claude | Datenfluss, Rechte, Installation, Organisation; ersetzen das frühere SVG von Codex | Laurin: Auftrag zur Kürzung | A4-Prüfung offen |
+| Diagramme (Mermaid) in README und `docs/` | Claude | Datenfluss, Rechte, Installation, Organisation; ersetzen das frühere SVG von Codex | Laurin: Auftrag zur Kürzung | Nicolas: alle 9 Diagramme am 16.12. in der A4-Druckvorschau geprüft, lesbar und vollständig |
 | Infrastruktur · [CloudFormation](../infra/stack.json) und [Beispielkonfiguration](../config/project.example.json) | Codex, Claude | Vorlage und Konfiguration; Claude: Angaben zu Autoren und Quellen | offen | Codex prüfte die AWS-Ressourcen; Nicolas: [Neuanlage mit anderen Namen](tests.md#namen-ändern-a4) |
 | Lambda · [index.js](../lambda/index.js) | Codex, Claude | Codex: Handler; Claude: Kürzung, Kommentare | Nicolas liess am 9.12. vereinfachen | Code-Review offen |
 | Init · [init.sh](../scripts/init.sh) und [common.sh](../scripts/common.sh) | Codex, Claude | Codex: Python-Fassung; Claude: Bash, Argumentprüfung | Laurin: kurzer Ablauf; Nicolas: Bash statt Python | Lab-Lauf durch Codex; Nicolas: [Abnahme](tests.md#abnahme-nicolas) |
