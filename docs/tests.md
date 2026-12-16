@@ -2,10 +2,10 @@
 
 ```mermaid
 flowchart LR
-  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"]
+  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 09: Abnahme Nicolas (16.12.)"]
 ```
 
-Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu in WSL, Runtime `nodejs22.x`, Rolle `LabRole`. Die früheren Entwicklungsläufe (E2E) stehen mit allen Ausgaben in den [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md), der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) in der Git-Historie.
+Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu (WSL oder Lab-Terminal), Runtime `nodejs22.x`, Rolle `LabRole`. Die früheren Entwicklungsläufe (E2E) stehen mit allen Ausgaben in den [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md), der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) in der Git-Historie.
 
 ## Abnahme der Bash-Fassung
 
@@ -69,6 +69,36 @@ Beide Buckets blockieren öffentlichen Zugriff, verschlüsseln mit AES256 und er
 ### Vorprüfung am 16. Dezember 2026
 
 Codex erreichte um 10:35:46 und 10:39:07 MEZ AWS STS nicht (Exitcode 255, DNS), `jq` fehlte. Laurins STS-Aufruf im eigenen Terminal war erfolgreich. Nach den Korrekturen im [Arbeitsprotokoll](abnahme.md#arbeitsprotokoll) liefen die Tests.
+
+## Abnahme Nicolas
+
+Tester: Nicolas, 16. Dezember 2026, Zeiten in MEZ. Terminal des Learner Labs (Ubuntu 16.04, bash 4.3, Git 2.7.4, AWS CLI 2.42.3, jq 1.6). Frischer Klon von Commit [`de33f11`](https://github.com/laurin-gbssg/FaceRecognition/commit/de33f11), eigenes Lab-Konto. Der Stack `gbs-fr-0d22a6455f3d` stammt aus der Erstinstallation um 14:04 (`CREATE_COMPLETE`).
+
+| Lauf (Zeit) | Befehl | Lauf-ID | Exit | Soll | Ist | Fazit | Massnahme |
+|---|---|---|---|---|---|---|---|
+| Init 1 (14:13:06) | `bash scripts/init.sh` | – | 0 | Konfiguration erstellen, Stack bestätigen | `config/project.local.json` erstellt, «Stack entspricht bereits der Konfiguration.» | Bestanden | Keine |
+| Init 2 (14:14:02) | `bash scripts/init.sh` | – | 0 | Gleiche Namen, keine Änderung | «Stack entspricht bereits der Konfiguration.» | Bestanden | Keine |
+| TEAM-07 A (14:14:30) | `bash scripts/test.sh` | `5f0e7c52e63a4fad9529e8dde88d1118` | 0 | Jeff Bezos | Jeff Bezos, 99.99990844726562 % | Bestanden | Keine |
+| TEAM-07 B (14:14:48) | `bash scripts/test.sh` | `7e5b96ea533c45e88f8c09ef7311cafc` | 0 | Gleiches Ergebnis, neue Lauf-ID | Jeff Bezos, 99.99990844726562 %, eigene JSON-Datei | Bestanden | Keine |
+| TEAM-08 (14:15:13) | `bash scripts/test.sh testbilder/ohne-gesichter.png` | `84d07dc11766417bba6f35344fe69804` | 0 | Kein Treffer | «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.» | Bestanden | Keine |
+| TEAM-09 (14:15:30) | `bash scripts/test.sh testbilder/bezos-und-sanchez.jpg` | `3b7881de11ea4a20923fe4193dd8c3b6` | 0 | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 % | Bestanden | Keine |
+
+Befunde beim Vorgehen nach README:
+
+| Befund | Ursache | Massnahme |
+|---|---|---|
+| `sudo apt install -y jq` scheitert im Lab-Terminal («a password is required») | Kein sudo im Lab-Terminal | Keine nötig, jq 1.6 ist dort vorinstalliert |
+| `aws sts get-caller-identity` meldet `InvalidClientTokenId` | `~/.aws` war schreibgeschützt, `credentials` vom 23.09. veraltet, alte Zeile `AWS_SHARED_CREDENTIALS_FILE` in `~/.bashrc` | Schreibrecht wiederhergestellt, aktuelle Werte aus AWS Details eingetragen, Zeile entfernt |
+
+![Init 1 und 2](nachweise/nicolas-init.png)
+
+![TEAM-07 A](nachweise/nicolas-team-07a.png)
+
+![TEAM-07 B](nachweise/nicolas-team-07b.png)
+
+![TEAM-08](nachweise/nicolas-team-08.png)
+
+![TEAM-09](nachweise/nicolas-team-09.png)
 
 ## Gruppenläufe
 

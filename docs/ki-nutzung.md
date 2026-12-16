@@ -16,7 +16,7 @@ flowchart LR
 | Diagramme (Mermaid) in README und `docs/` | Claude | Datenfluss, Rechte, Installation, Organisation; ersetzen das frühere SVG von Codex | Laurin: Auftrag zur Kürzung | A4-Prüfung offen |
 | Infrastruktur · [CloudFormation](../infra/stack.json) und [Beispielkonfiguration](../config/project.example.json) | Codex, Claude | Vorlage und Konfiguration; Claude: Angaben zu Autoren und Quellen | offen | Codex prüfte die AWS-Ressourcen; menschlich offen |
 | Lambda · [index.js](../lambda/index.js) | Codex, Claude | Codex: Handler; Claude: Kürzung, Kommentare | Nicolas liess am 9.12. vereinfachen | Code-Review offen |
-| Init · [init.sh](../scripts/init.sh) und [common.sh](../scripts/common.sh) | Codex, Claude | Codex: Python-Fassung; Claude: Bash, Argumentprüfung | Laurin: kurzer Ablauf; Nicolas: Bash statt Python | Lab-Lauf durch Codex; Nicolas offen |
+| Init · [init.sh](../scripts/init.sh) und [common.sh](../scripts/common.sh) | Codex, Claude | Codex: Python-Fassung; Claude: Bash, Argumentprüfung | Laurin: kurzer Ablauf; Nicolas: Bash statt Python | Lab-Lauf durch Codex; Nicolas: [Abnahme](tests.md#abnahme-nicolas) |
 | Testskript · [test.sh](../scripts/test.sh) | Codex, Claude | Codex: Upload, Warten, Ausgabe; Claude: Bash | Laurin: Tests und Screenshots; Nicolas: Bash | Bash-Läufe durch Codex; menschlich offen |
 | Dokumentation · [README](../README.md) und [Testprotokoll](tests.md) | Codex, Claude | Codex: Texte; Claude: Hinweise, Ergänzungen, Kürzung | Laurin: Rückmeldung, Screenshots, Auftrag zur Kürzung | Lektorat offen |
 | Testplanung und Testbilder · [Quellen](tests.md#testbilder), `testbilder/` | Codex | Soll für drei Fälle, Bilder und Quellen | offen | Ergebnisse dokumentiert |
@@ -27,5 +27,6 @@ flowchart LR
 - Codex: Fehlermeldungen in [`init.sh`](../scripts/init.sh), Antwortprüfung in [`test.sh`](../scripts/test.sh), [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) mit Screenshots und Abgleich.
 - Claude: Ablehnung unbekannter Argumente, Angaben in [`stack.json`](../infra/stack.json), Hinweis zum Session Token im [README](../README.md#fehlerdiagnose). Geprüft mit `bash -n` und AWS-CLI-Attrappe.
 - Claude: Anleitung zu WSL, Codex CLI und den Blockern (laut Laurin), [Arbeitsprotokoll](abnahme.md#arbeitsprotokoll), Kürzung der Dokumentation mit Mermaid-Diagrammen.
+- Claude: [Abnahme TEAM-07 bis TEAM-09](tests.md#abnahme-nicolas): Ausführung im Lab-Terminal mit Unterstützung von Claude, Ergebnisse von Nicolas geprüft.
 
 Unbekannte Nutzung bleibt als offen vermerkt. «Keine KI verwendet» steht nur, wenn das Team es bestätigt.
