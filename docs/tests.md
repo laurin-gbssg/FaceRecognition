@@ -1,19 +1,108 @@
 # Lab-Tests
 
-Codex führte die protokollierten Läufe am 9. Dezember 2026 von Ubuntu in WSL aus. Das Lab lief in `us-east-1` mit `nodejs22.x` und `LabRole`. Die [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md) enthalten je Lauf Zeitpunkt und Zeitzone, Commit, Befehl, Lauf-ID, S3-Schlüssel, JSON-Pfad und Exitcode. Der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) ist in der Git-Historie verfügbar.
+```mermaid
+flowchart LR
+  A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"]
+```
 
-## Testbilder
+Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu in WSL, Runtime `nodejs22.x`, Rolle `LabRole`. Die früheren Entwicklungsläufe (E2E) stehen mit allen Ausgaben in den [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md), der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) in der Git-Historie.
 
-Die drei mitgelieferten Dateien sind bytegleich mit den in E2E-02, E2E-05 und E2E-06 getesteten Bildern. Die lokalen Namen aus den früheren Protokollen stehen in Klammern.
+## Abnahme der Bash-Fassung
 
-| Datei | Herkunft und Nutzung |
-|---|---|
-| `Porträt Test.jpg` | Barack Obama, US-Bundeswerk von Pete Souza. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg) |
-| [ohne-gesichter.png](../testbilder/ohne-gesichter.png) (`Ohne Gesichter.png`) | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
-| `Zwei Persönlichkeiten.jpg` | Barack Obama und Joe Biden, US-Bundeswerk von Chuck Kennedy. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Official_portrait_of_President_Obama_and_Vice_President_Biden_2012.jpg) |
-| `Jeff Bezos.jpg` | Ausschnitt eines Fotos von Tim D. Godbee, US-Bundeswerk. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Amazon_CEO_and_founder_Jeff_Bezos_in_Seattle,_March_3,_2016.JPG) |
-| [bezos-und-sanchez.jpg](../testbilder/bezos-und-sanchez.jpg) (`Bezos und Sánchez.jpg`) | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt, unverändert übernommen. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| [jeff-bezos.jpg](../testbilder/jeff-bezos.jpg) (`Jeff Bezos Einzelporträt.jpg`) | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk, unverändert übernommen. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |
+Tester: Codex, 16. Dezember 2026, Zeiten in MEZ (+01:00), Commit [`ae0b5fe`](https://github.com/laurin-gbssg/FaceRecognition/commit/ae0b5fea530cba979f7f5adf84b3a4f26ca70423). AWS CLI 2.35.1, jq 1.7, Git 2.43.0.
+
+### Init und Wiederholung
+
+| Lauf (Zeit) | Befehl | Exit | Soll | Ist | Fazit, Massnahme |
+|---|---|---|---|---|---|
+| Init 1 (10:46:21) | `bash scripts/init.sh` | 0 | Stack erstellen, Namen ausgeben | `gbs-fr-8efd63e65757`, `CREATE_COMPLETE` | Bestanden, keine |
+| Init 2 (10:47:35) | `bash scripts/init.sh` | 0 | Gleiche Namen | Stack bereits aktuell | Bestanden, keine |
+
+[Terminalausgabe](nachweise/bash-init.txt) · [AWS-Ressourcenkontrolle](nachweise/bash-ressourcen.json)
+
+### Bildtests
+
+Je Lauf wurden Foto und Ergebnis erneut aus S3 geladen. Das Foto entsprach bytegenau der Datei im Repository, das S3-JSON bytegenau dem lokalen Download. Namen und MatchConfidence waren in S3, CloudWatch und Terminal gleich. Die PNGs zeigen die Terminalfenster (xterm) der Läufe.
+
+```mermaid
+flowchart LR
+  A[test.sh] --> B{Vergleich je Lauf-ID}
+  S[S3-JSON] --> B
+  W[CloudWatch] --> B
+  B --> C[Alle 4 Abgleiche stimmen]
+```
+
+| Lauf (Zeit) | Befehl | Lauf-ID | Exit |
+|---|---|---|---|
+| TEAM-04 A (10:48:33) | `bash scripts/test.sh` | `02e898016d2e4d4ea81705852de59332` | 0 |
+| TEAM-04 B (10:48:44) | `bash scripts/test.sh` | `b4d67db72ac1426d920b27a030416c40` | 0 |
+| TEAM-05 (10:48:50) | `bash scripts/test.sh testbilder/ohne-gesichter.png` | `0f90edae0d1d4b37837cf7dde2b922fe` | 0 |
+| TEAM-06 (10:48:56) | `bash scripts/test.sh testbilder/bezos-und-sanchez.jpg` | `25baaf5757ed4174960fd36a345872d0` | 0 |
+
+| Lauf | Soll | Ist | Fazit | Massnahme |
+|---|---|---|---|---|
+| TEAM-04 A | Nur Jeff Bezos | Jeff Bezos, 99.99990844726562 % | Bestanden | Keine |
+| TEAM-04 B | Gleiches Ergebnis, neue Datei | Jeff Bezos, 99.99990844726562 % | Bestanden | Keine |
+| TEAM-05 | Kein Treffer | Meldung, `CelebrityFaces` leer | Bestanden | Keine |
+| TEAM-06 | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 %, 1 weiteres Gesicht | Bestanden | AWS-Namensform festgehalten |
+
+**TEAM-04 A** · [S3- und CloudWatch-Abgleich](nachweise/team-04-a-abgleich.json)
+
+![Terminal-Screenshot TEAM-04 A](nachweise/team-04-a.png)
+
+**TEAM-04 B** · [S3- und CloudWatch-Abgleich](nachweise/team-04-b-abgleich.json)
+
+![Terminal-Screenshot TEAM-04 B](nachweise/team-04-b.png)
+
+**TEAM-05** · [S3- und CloudWatch-Abgleich](nachweise/team-05-abgleich.json)
+
+![Terminal-Screenshot TEAM-05](nachweise/team-05.png)
+
+**TEAM-06** · [S3- und CloudWatch-Abgleich](nachweise/team-06-abgleich.json)
+
+![Terminal-Screenshot TEAM-06](nachweise/team-06.png)
+
+### Geprüfte Ressourcen
+
+Beide Buckets blockieren öffentlichen Zugriff, verschlüsseln mit AES256 und erzwingen den Besitzer (`BucketOwnerEnforced`). Nur der In-Bucket hat den Trigger. Die Aufrufberechtigung gilt nur für ihn und das Lab-Konto. Lambda nutzt `LabRole`. [Ressourcenkontrolle](nachweise/bash-ressourcen.json)
+
+### Vorprüfung am 16. Dezember 2026
+
+Codex erreichte um 10:35:46 und 10:39:07 MEZ AWS STS nicht (Exitcode 255, DNS), `jq` fehlte. Laurins STS-Aufruf im eigenen Terminal war erfolgreich. Nach den Korrekturen im [Arbeitsprotokoll](abnahme.md#arbeitsprotokoll) liefen die Tests.
+
+## Gruppenläufe
+
+Python-Fassung, 9. Dezember 2026, Terminalkonto `laurin`. Vorher scheiterten drei Aufrufe (10:25 MEZ) mit `InvalidClientTokenId`; nach neuer Anmeldung liefen die Tests. Massnahme: zuerst die AWS-Identität prüfen.
+
+| Lauf (Zeit, Commit) | Befehl | Lauf-ID |
+|---|---|---|
+| TEAM-01 (10:35:26, `0d035c5`) | `python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'` | `72121b0fb0ec4251ab56d966790cfa4b` |
+| TEAM-02 (11:19:46, `52f3e4e`) | `python3 -B scripts/test.py testbilder/ohne-gesichter.png` | `510e070d9fd54ee5be86074d9f77ce93` |
+| TEAM-03 (11:20:26, `52f3e4e`) | `python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg` | `91ae3ed0642e44859586340269cbfcd4` |
+
+| Lauf | Soll | Ist | Fazit, Massnahme |
+|---|---|---|---|
+| TEAM-01 | Nur Jeff Bezos | Jeff Bezos 99.99990844726562 % | Bestanden, als Kontrollfall behalten |
+| TEAM-02 | Kein Treffer | Meldung, Listen leer | Bestanden, als Kontrollfall behalten |
+| TEAM-03 | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 % | Bestanden, AWS-Namensform dokumentiert |
+
+Jedem Befehl ging `date -Iseconds && git rev-parse --short HEAD &&` voraus.
+
+### TEAM-01 · Einzelporträt Jeff Bezos
+
+![TEAM-01 · Einzelporträt Jeff Bezos](nachweise/team-01-jeff-bezos.png)
+
+### TEAM-02 · Nulltreffer
+
+[Analyseantwort](nachweise/team-02-nulltreffer.json)
+
+![TEAM-02 · Nulltreffer](nachweise/team-02-nulltreffer.png)
+
+### TEAM-03 · Mehrpersonenbild
+
+[Analyseantwort](nachweise/team-03-mehrpersonen.json)
+
+![TEAM-03 · Mehrpersonenbild](nachweise/team-03-mehrpersonen.png)
 
 ## Soll, Ist und Massnahme
 
@@ -40,152 +129,15 @@ In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Up
 - [E2E-01](nachweise/lab-aufzeichnungen.md#e2e-01) und [E2E-01-R](nachweise/lab-aufzeichnungen.md#e2e-01-r) nutzten dasselbe Foto. Beide Tests lieferten ein eigenes Ergebnis mit unterschiedlichem S3-Schlüssel. Die fachliche Fehlzuordnung ist in beiden Läufen dokumentiert.
 - [Abgleich von Lambda-Logs, JSON und Terminal](nachweise/ressourcen.md#gleiche-ergebnisse-in-cloudwatch-json-und-testkonsole) für Nulltreffer, zwei Treffer und Einzelporträt.
 
-## Gruppenläufe
+## Testbilder
 
-TEAM-01 bis TEAM-03 liefen mit der Python-Fassung der Skripte (Commits `0d035c5` und `52f3e4e`). Seit Commit `c7870b4` sind die Skripte in Bash geschrieben. Die Läufe mit der Bash-Fassung und der vereinfachten Lambda-Funktion folgen als TEAM-04 bis TEAM-06.
+Die drei mitgelieferten Dateien sind bytegleich mit den in E2E-02, E2E-05 und E2E-06 getesteten Bildern. Die lokalen Namen aus den früheren Protokollen stehen in Klammern.
 
-Am 9. Dezember 2026 um 10:25:52, 10:25:56 und 10:25:59 Uhr MEZ scheiterten die drei Bildtest-Aufrufe des Projektmitglieds `laurin` unter Ubuntu in WSL bei Commit `0d035c5` bereits an `sts get-caller-identity` mit `InvalidClientTokenId`. In diesen Versuchen wurde kein Bild hochgeladen. Nach erneuter Anmeldung mit den Lab-Werten lief TEAM-01 erfolgreich. Bei diesem Fehler prüfen wir künftig zuerst die AWS-Identität.
-
-### TEAM-01 · Einzelporträt Jeff Bezos
-
-| Feld | Nachweis |
+| Datei | Herkunft und Nutzung |
 |---|---|
-| Testperson und Rahmen | Projektmitglied am Terminalkonto `laurin`, 9. Dezember 2026, 10:35:26 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit `0d035c5`. |
-| Eingabe und Ablauf | `Jeff Bezos Einzelporträt.jpg`, Herkunft und Nutzung gemäss Testbildliste. Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'`. Lauf-ID `72121b0fb0ec4251ab56d966790cfa4b`. |
-| Soll | Jeff Bezos als einziger Treffer mit MatchConfidence und eine passende JSON-Datei. |
-| Ist | Ein Treffer, Jeff Bezos mit `99.99990844726562 %`. Lesbares JSON in `results/72121b0fb0ec4251ab56d966790cfa4b.json`. S3-Objekt `s3://gbs-fr-name-ebbafc191c-out/results/6e2e75e08adbcf3c61bf90f9c53885aa94abf21df715f995d95c879e626582a0.json`. |
-| Ergebnis und Massnahme | Bestanden. Das Bild als Einzelporträt-Kontrollfall behalten. |
-
-![Echter Terminal-Screenshot von TEAM-01 mit Befehl, Zeitpunkt, Commit, Lauf-ID und Ergebnis](nachweise/team-01-jeff-bezos.png)
-
-*TEAM-01 zeigt die Übereinstimmung von Testlauf und Ergebnis. Die Lauf-ID steht im Upload-Schlüssel und im Namen der lokalen JSON-Datei.*
-
-### TEAM-02 · Nulltreffer
-
-| Feld | Nachweis |
-|---|---|
-| Testperson und Rahmen | Laurin (Terminalkonto `laurin`), 9. Dezember 2026, 11:19:46 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit [`52f3e4e`](https://github.com/laurin-gbssg/FaceRecognition/commit/52f3e4e4a261321c7ddbb83bd2e9dc5e5c087f7f). |
-| Eingabe und Ablauf | [Einfarbiges Testbild aus dem Projekt](#testbilder). Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/ohne-gesichter.png`. Lauf-ID `510e070d9fd54ee5be86074d9f77ce93`. |
-| Soll | Die Analyse endet erfolgreich ohne Treffer. Sie liefert eine JSON-Datei für diesen Upload mit leerem `CelebrityFaces`. |
-| Ist | Das Terminal meldete «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.» Die Datei `results/510e070d9fd54ee5be86074d9f77ce93.json` enthält leere Listen für `CelebrityFaces` und `UnrecognizedFaces`. [Heruntergeladene Analyseantwort](nachweise/team-02-nulltreffer.json) |
-| Ergebnis und Massnahme | Bestanden. Meldung und JSON entsprechen dem Soll. Das einfarbige Bild bleibt der Kontrollfall für eine erfolgreiche Analyse ohne Treffer. |
-
-![Terminal-Screenshot von TEAM-02 mit Befehl, Zeitpunkt, Commit, Lauf-ID, Nulltreffer-Meldung und JSON-Pfad](nachweise/team-02-nulltreffer.png)
-
-*TEAM-02 zeigt die erfolgreiche Nulltreffer-Meldung. Die Lauf-ID ordnet die JSON-Datei dem Upload eindeutig zu.*
-
-### TEAM-03 · Mehrpersonenbild
-
-| Feld | Nachweis |
-|---|---|
-| Testperson und Rahmen | Terminalkonto `laurin`, Screenshot von Laurin, 9. Dezember 2026, 11:20:26 Uhr MEZ, Ubuntu in WSL, Region `us-east-1`, Commit [`52f3e4e`](https://github.com/laurin-gbssg/FaceRecognition/commit/52f3e4e4a261321c7ddbb83bd2e9dc5e5c087f7f). |
-| Eingabe und Ablauf | [Mehrpersonenbild und CC-BY-2.0-Nutzung](#testbilder). Befehl `date -Iseconds && git rev-parse --short HEAD && python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg`. Lauf-ID `91ae3ed0642e44859586340269cbfcd4`. |
-| Soll | Jeff Bezos und Lauren Sánchez mit `MatchConfidence` und einer eigenen JSON-Datei. Im früheren Lauf E2E-05 lieferte Rekognition für Lauren die Namensform «Laura Sánchez». |
-| Ist | Jeff Bezos mit `99.99857330322266 %` und «Laura Sánchez» mit `99.8359375 %`. `results/91ae3ed0642e44859586340269cbfcd4.json` enthält beide Treffer und ein nicht zugeordnetes Gesicht in `UnrecognizedFaces`. [Heruntergeladene Analyseantwort](nachweise/team-03-mehrpersonen.json) |
-| Ergebnis und Massnahme | Bestanden. Beide erwarteten Personen sind in der JSON-Datei und der Terminalausgabe vorhanden. Die AWS-Namensform bleibt erhalten und ist hier dokumentiert. |
-
-![Terminal-Screenshot von TEAM-03 mit Befehl, Zeitpunkt, Commit, Lauf-ID, zwei Namen mit MatchConfidence und JSON-Pfad](nachweise/team-03-mehrpersonen.png)
-
-*TEAM-03 zeigt zwei Treffer mit den Werten aus der zum Upload gehörenden JSON-Datei.*
-
-## Abnahme der Bash-Fassung
-
-Codex führte die technische Abnahme am 16. Dezember 2026 unter Ubuntu in WSL aus. Der frische Klon von `main` stand auf [`ae0b5fea530cba979f7f5adf84b3a4f26ca70423`](https://github.com/laurin-gbssg/FaceRecognition/commit/ae0b5fea530cba979f7f5adf84b3a4f26ca70423). Verwendet wurden AWS CLI 2.35.1, jq 1.7 und Git 2.43.0. STS und IAM bestätigten die aktive Learner-Lab-Rolle und die zum selben Konto gehörende `LabRole` in `us-east-1`. Die Zeitangaben zum Teststart enthalten die Zeitzone MEZ (`+01:00`).
-
-### Init und Wiederholung
-
-Vor dem ersten Init war der aus `LabRole` abgeleitete Standardstack im aktiven Lab nachweislich nicht vorhanden. Beide Aufrufe verwendeten die Standardkonfiguration gemäss [README](../README.md#inbetriebnahme).
-
-| Feld | Init 1 | Init 2 |
-|---|---|---|
-| Tester, Datum, Commit | Codex · `2026-12-16T10:46:21+01:00` · `ae0b5fe` | Codex · `2026-12-16T10:47:35+01:00` · `ae0b5fe` |
-| Befehl | `bash scripts/init.sh` | `bash scripts/init.sh` |
-| Lauf-ID und Exitcode | Keine Bild-Lauf-ID · `0` | Keine Bild-Lauf-ID · `0` |
-| Erwartet | Lokale Konfiguration erstellen, Stack bereitstellen und Ressourcennamen ausgeben. | Dieselben Ressourcennamen ausgeben und erfolgreich enden. |
-| Tatsächlich | Lokale Konfiguration erzeugt. Stack `gbs-fr-8efd63e65757` erreichte `CREATE_COMPLETE`. Zwei Buckets und die Lambda-Funktion mit `nodejs22.x` wurden ausgegeben. | «Stack entspricht bereits der Konfiguration.» Status und Ressourcennamen waren identisch. |
-| Fazit | Bestanden. | Bestanden. |
-| Massnahme | Keine. | Keine. |
-
-[Terminausgabe der beiden Init-Aufrufe](nachweise/bash-init.txt) · [AWS-Ressourcenkontrolle](nachweise/bash-ressourcen.json)
-
-### Bildtests
-
-#### TEAM-04 · Einzelporträt, erster Lauf
-
-| Feld | Nachweis |
-|---|---|
-| Tester, Datum, Commit | Codex · `2026-12-16T10:48:33+01:00` · `ae0b5fe` |
-| Befehl | `bash scripts/test.sh` |
-| Lauf-ID und Exitcode | `02e898016d2e4d4ea81705852de59332` · `0` |
-| Erwartet | Nur Jeff Bezos mit MatchConfidence. Ergebnis-JSON in S3 und lokal. |
-| Tatsächlich | Jeff Bezos mit `99.99990844726562 %`. |
-| Abgleich | Lokale Datei `results/02e898016d2e4d4ea81705852de59332.json` stimmt bytegenau mit dem Objekt im Out-Bucket überein. CloudWatch meldet denselben Eingabe- und Ergebnisschlüssel sowie dieselben Treffer um `2026-12-16T09:48:41.089Z`. |
-| Fazit | Bestanden. |
-| Massnahme | Keine. |
-
-[Terminal-Screenshot](nachweise/team-04-a.png) · [Bereinigter S3- und CloudWatch-Abgleich](nachweise/team-04-a-abgleich.json)
-
-#### TEAM-04 · Einzelporträt, Wiederholung
-
-| Feld | Nachweis |
-|---|---|
-| Tester, Datum, Commit | Codex · `2026-12-16T10:48:44+01:00` · `ae0b5fe` |
-| Befehl | `bash scripts/test.sh` |
-| Lauf-ID und Exitcode | `b4d67db72ac1426d920b27a030416c40` · `0` |
-| Erwartet | Erneut nur Jeff Bezos mit MatchConfidence. Neue Lauf-ID, neuer S3-Ergebnisschlüssel und eigene lokale JSON-Datei. |
-| Tatsächlich | Jeff Bezos mit `99.99990844726562 %`. Lauf-ID und beide JSON-Pfade unterscheiden sich vom ersten Lauf. |
-| Abgleich | Lokale Datei `results/b4d67db72ac1426d920b27a030416c40.json` stimmt bytegenau mit dem Objekt im Out-Bucket überein. CloudWatch meldet denselben Eingabe- und Ergebnisschlüssel sowie dieselben Treffer um `2026-12-16T09:48:49.976Z`. |
-| Fazit | Bestanden. |
-| Massnahme | Keine. |
-
-[Terminal-Screenshot](nachweise/team-04-b.png) · [Bereinigter S3- und CloudWatch-Abgleich](nachweise/team-04-b-abgleich.json)
-
-#### TEAM-05 · Nulltreffer
-
-| Feld | Nachweis |
-|---|---|
-| Tester, Datum, Commit | Codex · `2026-12-16T10:48:50+01:00` · `ae0b5fe` |
-| Befehl | `bash scripts/test.sh testbilder/ohne-gesichter.png` |
-| Lauf-ID und Exitcode | `0f90edae0d1d4b37837cf7dde2b922fe` · `0` |
-| Erwartet | Exitcode 0, Nulltreffer-Meldung und leere Liste `CelebrityFaces`. |
-| Tatsächlich | «Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt.» `CelebrityFaces` ist leer. |
-| Abgleich | Lokale Datei `results/0f90edae0d1d4b37837cf7dde2b922fe.json` stimmt bytegenau mit dem Objekt im Out-Bucket überein. CloudWatch meldet denselben Eingabe- und Ergebnisschlüssel sowie dieselben Treffer um `2026-12-16T09:48:55.289Z`. |
-| Fazit | Bestanden. |
-| Massnahme | Keine. |
-
-[Terminal-Screenshot](nachweise/team-05.png) · [Bereinigter S3- und CloudWatch-Abgleich](nachweise/team-05-abgleich.json)
-
-#### TEAM-06 · Mehrpersonenbild
-
-| Feld | Nachweis |
-|---|---|
-| Tester, Datum, Commit | Codex · `2026-12-16T10:48:56+01:00` · `ae0b5fe` |
-| Befehl | `bash scripts/test.sh testbilder/bezos-und-sanchez.jpg` |
-| Lauf-ID und Exitcode | `25baaf5757ed4174960fd36a345872d0` · `0` |
-| Erwartet | Jeff Bezos und Lauren Sánchez mit MatchConfidence. Die AWS-Namensform «Laura Sánchez» ist aus TEAM-03 bekannt. |
-| Tatsächlich | Jeff Bezos mit `99.99857330322266 %`, Laura Sánchez mit `99.8359375 %`. `UnrecognizedFaces` enthält 1 nicht zugeordnetes Gesicht. |
-| Abgleich | Lokale Datei `results/25baaf5757ed4174960fd36a345872d0.json` stimmt bytegenau mit dem Objekt im Out-Bucket überein. CloudWatch meldet denselben Eingabe- und Ergebnisschlüssel sowie dieselben Treffer um `2026-12-16T09:49:02.638Z`. |
-| Fazit | Bestanden. |
-| Massnahme | AWS-Namensform im Protokoll festgehalten. |
-
-[Terminal-Screenshot](nachweise/team-06.png) · [Bereinigter S3- und CloudWatch-Abgleich](nachweise/team-06-abgleich.json)
-
-### AWS-Abgleich und Nachweise
-
-Codex lud je Test das Eingangsfoto und das Ergebnis separat aus S3 herunter. Das Eingangsfoto wurde bytegenau mit dem Bild im Repository verglichen. Die JSON-Datei im Out-Bucket wurde mit der lokalen Datei verglichen. Namen und MatchConfidence stimmten in CloudWatch, S3 und Terminal überein. Die bereinigten JSON-Nachweise enthalten Lauf-ID, Objektschlüssel, Treffer, Anzahl nicht zugeordneter Gesichter und die CloudWatch-Zeitstempel. Die vier PNGs sind Aufnahmen der xterm-Fenster mit den tatsächlichen Bildläufen.
-
-Die [Ressourcenkontrolle der Bash-Fassung](nachweise/bash-ressourcen.json) belegt die vier S3-Public-Access-Sperren, AES256 und BucketOwnerEnforced für beide Buckets. Nur der In-Bucket hat den Lambda-Trigger für `s3:ObjectCreated:*`. Die Aufrufberechtigung ist auf den In-Bucket und das Lab-Konto eingeschränkt. Lambda lief mit `LabRole` und dem erwarteten Out-Bucket.
-
-### Vorprüfung am 16. Dezember 2026
-
-| Feld | Nachweis |
-|---|---|
-| Ausführung | Codex in Ubuntu unter WSL, `2026-12-16T10:35:46+01:00`. |
-| Projektstand | GitHub bestätigte `ae0b5fea530cba979f7f5adf84b3a4f26ca70423` auf `main`. Der Git-Klon scheiterte an der DNS-Auflösung. |
-| Befehl | `aws sts get-caller-identity --region us-east-1 --query 'length(Account)' --output text` |
-| Lauf-ID und Exitcode | Keine Bild-Lauf-ID. STS beendete sich mit Exitcode `255`. |
-| Soll | STS ist erreichbar und bestätigt die aktive Identität in `us-east-1`. |
-| Ist | Die CLI konnte den STS-Endpunkt nicht erreichen. Git 2.43.0 und AWS CLI 2.35.1 waren vorhanden. `jq` fehlte. Es waren keine exportierten `AWS_*`-Variablen gesetzt. |
-| Fazit und Massnahme | Die Lab-Anmeldung blieb in dieser früheren Sitzung unbestätigt. Nach Wiederherstellung der Verbindung Git-Klon, `jq` und STS erneut prüfen. Die Bildtests wurden in dieser Sitzung noch nicht ausgeführt. |
-
-Laurin meldete anschliessend einen erfolgreichen STS-Aufruf im eigenen Ubuntu-Terminal. Der Gegenversuch durch Codex ab `2026-12-16T10:39:07+01:00` scheiterte weiterhin an der Verbindung zum STS-Endpunkt (Exitcode `255`).
+| `Porträt Test.jpg` | Barack Obama, US-Bundeswerk von Pete Souza. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg) |
+| [ohne-gesichter.png](../testbilder/ohne-gesichter.png) (`Ohne Gesichter.png`) | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
+| `Zwei Persönlichkeiten.jpg` | Barack Obama und Joe Biden, US-Bundeswerk von Chuck Kennedy. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Official_portrait_of_President_Obama_and_Vice_President_Biden_2012.jpg) |
+| `Jeff Bezos.jpg` | Ausschnitt eines Fotos von Tim D. Godbee, US-Bundeswerk. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Amazon_CEO_and_founder_Jeff_Bezos_in_Seattle,_March_3,_2016.JPG) |
+| [bezos-und-sanchez.jpg](../testbilder/bezos-und-sanchez.jpg) (`Bezos und Sánchez.jpg`) | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt, unverändert übernommen. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| [jeff-bezos.jpg](../testbilder/jeff-bezos.jpg) (`Jeff Bezos Einzelporträt.jpg`) | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk, unverändert übernommen. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |

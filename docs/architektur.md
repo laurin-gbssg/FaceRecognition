@@ -1,38 +1,59 @@
 # Architektur
 
-![Foto vom Linux-Client zum In-Bucket. S3 ruft Lambda auf. Lambda fragt Rekognition ab und schreibt das Ergebnis in den Out-Bucket.](diagramme/datenfluss.svg)
+## Datenfluss
 
-Der private In-Bucket meldet `s3:ObjectCreated:*` an Lambda. Die Funktion verwendet die S3-Referenz des Bildes für `RecognizeCelebrities` und schreibt die Antwort in den privaten Out-Bucket. Der Test lädt das Ergebnis herunter. Der Out-Bucket hat keinen Trigger.
+```mermaid
+sequenceDiagram
+  participant T as test.sh
+  participant I as In-Bucket
+  participant L as Lambda
+  participant R as Rekognition
+  participant O as Out-Bucket
+  T->>I: Foto mit neuer Lauf-ID
+  I->>L: s3:ObjectCreated
+  L->>R: RecognizeCelebrities
+  R-->>L: Gesichter
+  L->>O: results/Hash.json
+  T->>O: wartet und lädt JSON
+```
 
-## Schlüssel, Wiederholungen und Fehler
+Beide Buckets sind privat, nur der In-Bucket hat einen Trigger. Der Hash (SHA-256 des Upload-Schlüssels) wird von Lambda und Test gleich berechnet. Ein doppeltes S3-Ereignis überschreibt dieselbe Datei. `MatchConfidence` bewertet die Zuordnung zu einer Person, `Face.Confidence` die Gesichtserkennung.
 
-Das Testskript gibt jedem Upload einen neuen S3-Schlüssel. Lambda dekodiert den Schlüssel und verarbeitet alle Records. Lambda und Test wenden SHA-256 auf denselben UTF-8-Schlüssel an. Damit berechnen beide unabhängig denselben kurzen Ergebnisschlüssel `results/<Hash>.json`, auch bei Leerzeichen, Umlauten und langen Schlüsseln. Stellt S3 ein Ereignis doppelt zu, schreibt Lambda dasselbe Ergebnis unter demselben Schlüssel erneut. Für eine neue Analyse verwendet ihr einen neuen Upload-Schlüssel.
+[S3-Ereignisstruktur](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) · [Rekognition-API](https://docs.aws.amazon.com/rekognition/latest/APIReference/API_RecognizeCelebrities.html)
 
-Das JSON enthält erkannte und unerkannte Gesichter sowie die übrigen vom SDK gelieferten fachlichen Felder. Lambda protokolliert `Name` und `MatchConfidence`. Dieser Wert beschreibt die Zuordnung zu einer bekannten Person. `Face.Confidence` beschreibt die Gesichtserkennung. Analysefehler erscheinen mit Meldung im Lambda-Log. [S3-Ereignisstruktur](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html) · [Rekognition-API](https://docs.aws.amazon.com/rekognition/latest/APIReference/API_RecognizeCelebrities.html)
+## Berechtigungen
 
-## Berechtigungen im Lab
+```mermaid
+flowchart LR
+  C[Linux-CLI mit Lab-Identität] -->|installieren, hochladen, herunterladen| A[AWS-Stack]
+  S[S3 In-Bucket] -->|lambda:InvokeFunction| L[Lambda]
+  L -->|LabRole| Z[Bild lesen, Rekognition, JSON schreiben, Logs]
+```
 
-| Wer | Aufgabe und Zugriff |
-|---|---|
-| Linux-CLI mit Lab-Identität | Stack und Ressourcen bereitstellen, bestehende Rolle per `iam:PassRole` übergeben, ins In-Bucket laden und JSON aus dem Out-Bucket herunterladen. Die automatische Erstkonfiguration liest `LabRole` mit `iam:GetRole`. `s3:ListBucket` am Out-Bucket erlaubt, ein ausstehendes Ergebnis von fehlendem Zugriff zu unterscheiden. CloudWatch-Leserechte dienen der Diagnose. |
-| S3 | Die Lambda-Ressourcenrichtlinie erlaubt `lambda:InvokeFunction` für `s3.amazonaws.com`, beschränkt auf den ARN des In-Buckets und das Lab-Konto. |
-| Lambda | Die vorhandene `LabRole` liest das Eingangsfoto, ruft `rekognition:RecognizeCelebrities` auf, schreibt in den Out-Bucket und protokolliert in CloudWatch. Die AWS-Academy-Konfiguration bestimmt die übrigen Rechte dieser Rolle. |
+Die Aufrufberechtigung gilt nur für den In-Bucket und das Lab-Konto. Die CLI braucht `iam:PassRole`, für die Erstkonfiguration `iam:GetRole` und `s3:ListBucket` am Out-Bucket. [Ressourcenkontrolle](nachweise/ressourcen.md)
 
-Die [Ressourcenkontrolle](nachweise/ressourcen.md) belegt Rolle, Bucket-Schutz und Aufrufrichtlinie. Die Vorlage erstellt die Aufrufberechtigung vor der S3-Benachrichtigung. S3 kann das Lambda-Ziel beim Einrichten des Triggers prüfen. [AWS Lambda – S3-Ereignisse](https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html) · [CloudFormation – Benachrichtigungen](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-notificationconfiguration.html)
+[AWS Lambda – S3-Ereignisse](https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html) · [CloudFormation – Benachrichtigungen](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-notificationconfiguration.html)
 
 ## Installation
 
-Init setzt den JavaScript-Code in die CloudFormation-Vorlage ein. CloudFormation erzeugt daraus das ZIP-Paket. AWS begrenzt das Paket für Inline-Code auf 4 MB und die direkt übergebene Vorlage auf 51 200 Bytes. Init wartet mit `aws cloudformation wait`, bis der Stack fertig ist. Bei einem Fehler nennt Init den Befehl, der die Ursache in den CloudFormation-Ereignissen zeigt. Init verwendet `--disable-rollback`, um nach korrigierbaren Fehlern bereits erstellte Ressourcen für eine Fortsetzung zu erhalten. [Inline-Code](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-code.html) · [Vorlagengrösse](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html) · [Stack-Fehleroptionen](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html)
+```mermaid
+flowchart TD
+  A[init.sh] --> B[Konfiguration und LabRole lesen] --> C[Code in stack.json einsetzen] --> D[CloudFormation] --> E[Buckets, Lambda, Berechtigung]
+```
+
+Ein zweiter Aufruf prüft oder aktualisiert denselben Stack. Bei Fehlern bleiben erstellte Ressourcen erhalten (`--disable-rollback`). Inline-Code ist auf 4 MB begrenzt, die direkt übergebene Vorlage auf 51 200 Bytes.
+
+[Inline-Code](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-lambda-function-code.html) · [Vorlagengrösse](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cloudformation-limits.html) · [Stack-Fehleroptionen](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stack-failure-options.html) · [AWS CLI – IAM-Rolle lesen](https://docs.aws.amazon.com/cli/latest/reference/iam/get-role.html)
 
 ## Einzelprüfung am 6. Januar
 
-Übt anhand [eures ersten eigenen Lab-Laufs](tests.md#team-01--einzelporträt-jeff-bezos). Jede Person zeigt im Repository, wo die folgenden Schritte umgesetzt sind, und erklärt sie in eigenen Worten.
+Übt am [ersten eigenen Lab-Lauf](tests.md#team-01--einzelporträt-jeff-bezos) und erklärt jede Stelle in eigenen Worten.
 
-| Stelle im Projekt | So lässt sie sich erklären |
+| Datei | Kernpunkt |
 |---|---|
-| `scripts/init.sh` und `infra/stack.json` | Beim ersten Start liest Init `LabRole` und speichert daraus abgeleitete, pro Lab-Konto stabile Ressourcennamen in der lokalen Konfiguration. Danach übergibt Init die Einstellungen und die Vorlage an CloudFormation. Der Stack verwaltet beide Buckets, Lambda und die Aufrufberechtigung. Derselbe Aufruf kontrolliert oder aktualisiert denselben Stack. [AWS CLI – IAM-Rolle lesen](https://docs.aws.amazon.com/cli/latest/reference/iam/get-role.html) |
-| `scripts/common.sh` | Hier stehen die gemeinsamen Konfigurationsprüfungen und AWS-CLI-Aufrufe. Die Lab-Identität am Linux-Client darf installieren, hochladen und herunterladen. |
-| `lambda/index.js` | S3 darf Lambda für den In-Bucket aufrufen. Lambda nutzt seine eigene `LabRole`, um das Bild zu lesen, Rekognition aufzurufen und ins Out-Bucket zu schreiben. Sie dekodiert den S3-Schlüssel, ruft Rekognition auf und schreibt das JSON. |
-| `scripts/test.sh` und Ergebnis in S3 | Eine Zufalls-ID macht den Upload pro Lauf eindeutig. Der Hash des Upload-Schlüssels ergibt auf beiden Seiten denselben kurzen Ergebnisschlüssel. Das Testskript wartet darauf, lädt das JSON herunter und zeigt die Treffer. |
+| `scripts/init.sh`, `infra/stack.json` | Liest `LabRole`, leitet stabile Namen ab, erstellt den Stack. |
+| `scripts/common.sh` | Gemeinsame Konfigurationsprüfung und AWS-CLI-Aufrufe. |
+| `lambda/index.js` | Dekodiert den S3-Schlüssel, ruft Rekognition auf, schreibt JSON. |
+| `scripts/test.sh` | Neue Lauf-ID, Upload, Warten auf den Ergebnis-Hash, Ausgabe. |
 
-Erklärt auch einen beobachteten Fehler. Bei `InvalidClientTokenId` scheiterte die Anmeldung vor dem Upload. Beim Obama-Lauf kam dagegen eine gültige AWS-Antwort mit einer falschen Zuordnung zurück. `MatchConfidence` ist der Zuordnungswert der API. Ein hoher Wert allein belegt die Identität nicht.
+Zwei beobachtete Fehler: `InvalidClientTokenId` ist ein Anmeldefehler vor dem Upload. Beim Obama-Foto kam eine gültige Antwort mit falscher Person, ein hoher Wert belegt also keine Identität.
