@@ -1,0 +1,39 @@
+{
+  "runId": "25baaf5757ed4174960fd36a345872d0",
+  "inputKey": "uploads/25baaf5757ed4174960fd36a345872d0/bezos-und-sanchez.jpg",
+  "resultKey": "results/49a6e5f4523abb7b8bfc0c032ff700276fbd36a365e08ff51a56320ac561bfa3.json",
+  "s3": {
+    "inputMatchesRepositoryImage": true,
+    "outputMatchesLocalDownload": true,
+    "CelebrityFaces": [
+      {
+        "Name": "Jeff Bezos",
+        "MatchConfidence": 99.99857330322266
+      },
+      {
+        "Name": "Laura Sánchez",
+        "MatchConfidence": 99.8359375
+      }
+    ],
+    "UnrecognizedFacesCount": 1
+  },
+  "cloudWatch": {
+    "logGroup": "/aws/lambda/gbs-fr-8efd63e65757-analyse",
+    "events": [
+      {
+        "timestamp": 1797414542638,
+        "matches": [
+          {
+            "Name": "Jeff Bezos",
+            "MatchConfidence": 99.99857330322266
+          },
+          {
+            "Name": "Laura Sánchez",
+            "MatchConfidence": 99.8359375
+          }
+        ]
+      }
+    ]
+  },
+  "terminalMatchesS3": true
+}

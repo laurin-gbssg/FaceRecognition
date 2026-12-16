@@ -8,7 +8,8 @@ Laurin und Nicolas Rickenbach bearbeiten den GBS-Projektauftrag 2026 im Modul 34
 |---|---|---|
 | Laurin | Masterprompt und Planung, Bereitstellung der ersten Fassung mit Codex, Lab-Tests mit Screenshots | [Durchstich](nachweise/durchstich.md) · [TEAM-01 bis TEAM-03](tests.md#gruppenläufe) |
 | Nicolas | Umstellung der Skripte auf Bash, Vereinfachung von Skripten und Lambda-Funktion, Quellen und Kommentare im Code | Commits ab `c7870b4` · [KI-Nutzung](ki-nutzung.md) |
-| Nicolas (geplant) | Inbetriebnahme nach README ab frischem Klon, Init und Test je zweimal | Testprotokoll TEAM-04 bis TEAM-06 |
+| Codex | Technische Abnahme ab frischem Klon nach README, zweimal Init und vier Bildläufe im Learner Lab | [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) |
+| Nicolas (geplant) | Persönliche Abnahme ab frischem Klon und Nachweis des eigenen Prüfschritts | Eigener Commit |
 | Laurin (geplant) | Code-Review der Bash-Fassung und Gegenlesen der Dokumentation | Eigener Commit mit Review-Ergebnis |
 
 ## Zeitplan
@@ -38,8 +39,13 @@ Bei einem Blocker im Lab halten wir Befehl, Fehlermeldung und konkrete Frage fes
 |---|---|---|---|
 | 16. Dezember 2026 | Claude | Repository geprüft und vier kleine Korrekturen in [`init.sh`](../scripts/init.sh), [`stack.json`](../infra/stack.json), [README](../README.md#fehlerdiagnose) und [KI-Nutzung](ki-nutzung.md) committet ([`12d94d4` bis `6390f76`](https://github.com/laurin-gbssg/FaceRecognition/compare/a893c21...6390f76)). Skripte lokal mit einer nachgebauten AWS CLI ausgeführt. | Kein Lab-Test. Die Eingabe in die Ubuntu-VM gelang nicht. |
 | 16. Dezember 2026 | Laurin | Codex CLI in WSL (Ubuntu) heruntergeladen, gemäss eigener Angabe. | Lab-Tests TEAM-04 bis TEAM-06 offen. |
+| 16. Dezember 2026, 10:35:46 Uhr MEZ | Codex | Frischen Klon, Werkzeugprüfung und STS in WSL gestartet. GitHub-Stand `ae0b5fe` über den GitHub-Connector bestätigt. Die Originaldateien für die Abnahme gelesen. | GitHub, Ubuntu-Paketarchiv und STS waren per DNS nicht erreichbar. `jq` fehlte. Kein Deployment und kein Bildtest ausgeführt. |
+| 16. Dezember 2026 | Laurin, Codex | Laurin meldete einen erfolgreichen STS-Aufruf im eigenen Terminal. Codex wiederholte den STS-Aufruf ab 10:39:07 Uhr MEZ. | Der Codex-Aufruf scheiterte erneut an der Verbindung zum Endpunkt (Exitcode 255). |
 
-Noch offen: Lehrperson `frm1971` einladen, Abnahme durch Nicolas und Review durch Laurin.
+| 16. Dezember 2026, 10:45–10:49 Uhr MEZ | Codex | Frischklon von `ae0b5fe`, Werkzeugprüfung und STS im Learner Lab erfolgreich. Vor dem Deployment die Abwesenheit des Standardstacks geprüft. Init legte den Stack an, die Wiederholung meldete identische Konfiguration. TEAM-04 zweimal sowie TEAM-05 und TEAM-06 ausgeführt und die vier xterm-Fenster erfasst. | Beide Init-Aufrufe und alle Bildläufe mit Exitcode 0. [Bash-Abnahme](tests.md#abnahme-der-bash-fassung) |
+| 16. Dezember 2026, nach den Bildläufen | Codex | Eingangsbilder und JSON aus S3 erneut geladen. Vier Läufe anhand der Eingabe- und Ergebnisschlüssel mit CloudWatch und Terminal abgeglichen. Trigger, Lambda-Rolle, Aufrufberechtigung und Bucket-Einstellungen kontrolliert. | Alle vier Abgleiche und die [Ressourcenkontrolle](nachweise/bash-ressourcen.json) erfolgreich. Die technische Abnahme ist abgeschlossen. |
+
+Offen sind die persönliche Abnahme durch Nicolas, Laurins Review, der A4-Druckcheck und die formale Abgabe.
 
 Installation der Codex CLI in WSL nach der [Anleitung von OpenAI](https://learn.chatgpt.com/docs/windows/wsl):
 
@@ -50,7 +56,7 @@ codex
 
 ## Abschluss vor der Abgabe
 
-- Nicolas protokolliert die [Abnahme der Bash-Fassung](tests.md#abnahme-der-bash-fassung) in einem eigenen Commit.
+- Nicolas hält seine persönliche Abnahme mit Datum, geprüftem Commit und Ergebnis in einem eigenen Commit fest. Die [technischen Nachweise](tests.md#abnahme-der-bash-fassung) stammen von Codex.
 - Laurin hält sein Review der Skripte und der Anleitung mit Datum, geprüftem Commit, Befund und allfälligen Korrekturen in einem eigenen Commit fest.
 - Beide prüfen die Screenshots, die Lesbarkeit des Datenflussdiagramms auf A4 und die Verweise auf Quellen und KI-Beiträge.
 - Vor der Abgabe prüft Laurin den Zugriff von `frm1971` und sendet den Repository-Link in Teams.

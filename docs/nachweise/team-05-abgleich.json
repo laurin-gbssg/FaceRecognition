@@ -1,0 +1,21 @@
+{
+  "runId": "0f90edae0d1d4b37837cf7dde2b922fe",
+  "inputKey": "uploads/0f90edae0d1d4b37837cf7dde2b922fe/ohne-gesichter.png",
+  "resultKey": "results/b07aeda8b46db207b0e584f34281171e8310382306f2bd3bd21222b99cfb44ec.json",
+  "s3": {
+    "inputMatchesRepositoryImage": true,
+    "outputMatchesLocalDownload": true,
+    "CelebrityFaces": [],
+    "UnrecognizedFacesCount": 0
+  },
+  "cloudWatch": {
+    "logGroup": "/aws/lambda/gbs-fr-8efd63e65757-analyse",
+    "events": [
+      {
+        "timestamp": 1797414535289,
+        "matches": []
+      }
+    ]
+  },
+  "terminalMatchesS3": true
+}

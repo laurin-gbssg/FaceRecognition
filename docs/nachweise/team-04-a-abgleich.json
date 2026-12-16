@@ -1,0 +1,31 @@
+{
+  "runId": "02e898016d2e4d4ea81705852de59332",
+  "inputKey": "uploads/02e898016d2e4d4ea81705852de59332/jeff-bezos.jpg",
+  "resultKey": "results/c022cfd18bac17a3af28b37cb49513d78f5454ecebc42a66fc73f0827b0a5345.json",
+  "s3": {
+    "inputMatchesRepositoryImage": true,
+    "outputMatchesLocalDownload": true,
+    "CelebrityFaces": [
+      {
+        "Name": "Jeff Bezos",
+        "MatchConfidence": 99.99990844726562
+      }
+    ],
+    "UnrecognizedFacesCount": 0
+  },
+  "cloudWatch": {
+    "logGroup": "/aws/lambda/gbs-fr-8efd63e65757-analyse",
+    "events": [
+      {
+        "timestamp": 1797414521089,
+        "matches": [
+          {
+            "Name": "Jeff Bezos",
+            "MatchConfidence": 99.99990844726562
+          }
+        ]
+      }
+    ]
+  },
+  "terminalMatchesS3": true
+}

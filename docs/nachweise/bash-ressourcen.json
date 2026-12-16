@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-12-16T10:49:23+01:00",
+  "region": "us-east-1",
+  "stack": {
+    "name": "gbs-fr-8efd63e65757",
+    "status": "CREATE_COMPLETE"
+  },
+  "stackResources": [
+    {
+      "logicalId": "AnalyseFunction",
+      "type": "AWS::Lambda::Function",
+      "status": "CREATE_COMPLETE"
+    },
+    {
+      "logicalId": "InBucket",
+      "type": "AWS::S3::Bucket",
+      "status": "CREATE_COMPLETE"
+    },
+    {
+      "logicalId": "InvokeFromInBucket",
+      "type": "AWS::Lambda::Permission",
+      "status": "CREATE_COMPLETE"
+    },
+    {
+      "logicalId": "OutBucket",
+      "type": "AWS::S3::Bucket",
+      "status": "CREATE_COMPLETE"
+    }
+  ],
+  "lambda": {
+    "functionName": "gbs-fr-8efd63e65757-analyse",
+    "state": "Active",
+    "runtime": "nodejs22.x",
+    "handler": "index.handler",
+    "usesLabRole": true,
+    "usesOutBucket": true,
+    "invokePermission": {
+      "s3AllowStatements": 1,
+      "restrictedToInputBucketAndLabAccount": true
+    }
+  },
+  "inputBucket": {
+    "name": "gbs-fr-8efd63e65757-in",
+    "publicAccessBlock": {
+      "BlockPublicAcls": true,
+      "IgnorePublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true
+    },
+    "encryption": [
+      "AES256"
+    ],
+    "ownership": [
+      "BucketOwnerEnforced"
+    ],
+    "notifications": [
+      {
+        "events": [
+          "s3:ObjectCreated:*"
+        ],
+        "routesToAnalyseFunction": true
+      }
+    ]
+  },
+  "outputBucket": {
+    "name": "gbs-fr-8efd63e65757-out",
+    "publicAccessBlock": {
+      "BlockPublicAcls": true,
+      "IgnorePublicAcls": true,
+      "BlockPublicPolicy": true,
+      "RestrictPublicBuckets": true
+    },
+    "encryption": [
+      "AES256"
+    ],
+    "ownership": [
+      "BucketOwnerEnforced"
+    ],
+    "noNotifications": true
+  }
+}
