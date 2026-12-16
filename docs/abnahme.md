@@ -17,7 +17,7 @@ flowchart LR
   X[Codex] --> X1[Technische Abnahme 16.12.]
 ```
 
-Nachweise: [Durchstich](nachweise/durchstich.md), [TEAM-01 bis TEAM-03](tests.md#gruppenläufe), Commits ab `c7870b4`, [Bash-Abnahme](tests.md#abnahme-der-bash-fassung), [Abnahme Nicolas](tests.md#abnahme-nicolas). Offene Beiträge folgen als eigene Commits.
+Nachweise: [TEAM-01 bis TEAM-03](tests.md#gruppenläufe-python-vorgängerfassung), Commits ab `c7870b4`, [Bash-Abnahme](tests.md#abnahme-der-bash-fassung), [Abnahme Nicolas](tests.md#abnahme-nicolas). Offene Beiträge folgen als eigene Commits.
 
 ## Zeitplan
 
@@ -43,6 +43,7 @@ Alle Einträge vom 16. Dezember 2026 (MEZ):
 | ab 11:02 | Claude, im Auftrag von Laurin | Dokumentation gekürzt, Mermaid-Diagramme ergänzt, altes SVG ersetzt | A4-Druckvorschau von Nicolas geprüft (siehe unten) |
 | 14:04–14:23 | Nicolas mit Claude | Lab-Terminal: Zugang repariert, frischer Klon, zweimal Init, vier Bildläufe, Lauf mit anderen Namen | [Abnahme Nicolas](tests.md#abnahme-nicolas), alle Exitcode 0 |
 | 14:27 | Nicolas | A4-Druckvorschau (Hochformat) aller 9 Mermaid-Diagramme in README, `architektur.md`, `abnahme.md`, `tests.md` und `ki-nutzung.md` auf GitHub | Alle sichtbar, lesbar, nichts abgeschnitten |
+| 14:36 | Nicolas mit Claude | Schlussbereinigung von Code und Doku, Python-Entwicklungsprotokolle durch Zusammenfassung ersetzt | Nachtest im Lab folgt |
 
 ## Abschluss vor der Abgabe
 

@@ -1,5 +1,5 @@
 # Gemeinsame Funktionen für init.sh und test.sh (wird mit "source" geladen).
-# Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026
+# Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026, geändert 16.12.2026
 # Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
 # Quelle: https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-using.html
 
@@ -27,10 +27,8 @@ done
 #   Fehler: Meldung in $ERR, AWS-Fehlercode (z. B. NoSuchKey) in $CODE
 aws_run() {
     CODE=''
-    if OUT=$(AWS_CLI_ERROR_FORMAT=legacy timeout 60 aws --region "$REGION" --no-cli-pager \
-                 --output json "$@" 2>"$TMP/err"); then
-        return 0
-    fi
+    OUT=$(AWS_CLI_ERROR_FORMAT=legacy timeout 60 aws --region "$REGION" --no-cli-pager \
+              --output json "$@" 2>"$TMP/err") && return 0
     # grep . entfernt die Leerzeilen, die AWS vor die Meldung setzt.
     ERR="$1 $2: $(grep . "$TMP/err" || echo 'kein Abschluss innert 60 Sekunden.')"
     # Den Code aus "An error occurred (CODE) when calling ..." herauslesen.
@@ -57,11 +55,11 @@ load_config() {
 }
 
 # Prüft die Lab-Anmeldung und ob die Lambda-Rolle zum selben Konto gehört.
-# Setzt ACCOUNT (12-stellige Kontonummer).
 check_identity() {
     aws_must sts get-caller-identity
-    ACCOUNT=$(jq -r .Account <<<"$OUT")
+    local account
+    account=$(jq -r .Account <<<"$OUT")            # 12-stellige Kontonummer
     # Aufbau einer Rollen-ARN: arn:aws:iam::KONTO:role/NAME
-    [[ $ROLE_ARN == *":$ACCOUNT:role/"* ]] ||
+    [[ $ROLE_ARN == *":$account:role/"* ]] ||
         die 'Die konfigurierte Lambda-Rolle passt nicht zum aktiven Lab-Konto.'
 }

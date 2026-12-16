@@ -20,7 +20,7 @@ flowchart LR
 | Testskript · [test.sh](../scripts/test.sh) | Codex, Claude | Codex: Upload, Warten, Ausgabe; Claude: Bash | Laurin: Tests und Screenshots; Nicolas: Bash | Bash-Läufe durch Codex; Nicolas: [Abnahme](tests.md#abnahme-nicolas) |
 | Dokumentation · [README](../README.md) und [Testprotokoll](tests.md) | Codex, Claude | Codex: Texte; Claude: Hinweise, Ergänzungen, Kürzung | Laurin: Rückmeldung, Screenshots, Auftrag zur Kürzung | Lektorat offen |
 | Testplanung und Testbilder · [Quellen](tests.md#testbilder), `testbilder/` | Codex | Soll für drei Fälle, Bilder und Quellen | offen | Ergebnisse dokumentiert |
-| Lab-Tests und Fehlersuche · [Nachweise](nachweise/lab-aufzeichnungen.md) | Codex | Lab-Läufe, Vergleich, Protokolle | Laurin: Anmeldung und eigene Läufe | TEAM-01 bis 03 mit Original-Screenshots |
+| Lab-Tests und Fehlersuche · [Erkenntnisse](tests.md#erkenntnisse-aus-der-entwicklung) | Codex | Lab-Läufe, Vergleich, Protokolle | Laurin: Anmeldung und eigene Läufe | TEAM-01 bis 03 mit Original-Screenshots |
 
 ## Ergänzungen vom 16. Dezember 2026
 
@@ -28,5 +28,6 @@ flowchart LR
 - Claude: Ablehnung unbekannter Argumente, Angaben in [`stack.json`](../infra/stack.json), Hinweis zum Session Token im [README](../README.md#fehlerdiagnose). Geprüft mit `bash -n` und AWS-CLI-Attrappe.
 - Claude: Anleitung zu WSL, Codex CLI und den Blockern (laut Laurin), [Arbeitsprotokoll](abnahme.md#arbeitsprotokoll), Kürzung der Dokumentation mit Mermaid-Diagrammen.
 - Claude: [Abnahme TEAM-07 bis TEAM-09](tests.md#abnahme-nicolas) und [Lauf mit anderen Namen](tests.md#namen-ändern-a4): Ausführung im Lab-Terminal mit Unterstützung von Claude, Ergebnisse von Nicolas geprüft.
+- Claude: Schlussbereinigung im Auftrag von Nicolas: kürzere Antwortprüfung in `test.sh`, Ausgabeordner vor dem Upload prüfen, `stack.json` ohne Standardwert `LoggingConfig`, Protokolle der Python-Entwicklungsläufe durch eine Zusammenfassung in `tests.md` ersetzt (Originale in der Git-Historie).
 
 Unbekannte Nutzung bleibt als offen vermerkt. «Keine KI verwendet» steht nur, wenn das Team es bestätigt.

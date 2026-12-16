@@ -19,20 +19,19 @@ done
 # --- 1. Beim ersten Start die lokale Konfiguration erstellen ----------------
 if [[ $CONFIG == "$DEFAULT_CONFIG" && ! -f $CONFIG ]]; then
     EXAMPLE="$ROOT/config/project.example.json"
-    REGION=$(jq -er '.region | strings | select(length > 0)' "$EXAMPLE") ||
-        die "Region fehlt in $EXAMPLE."
+    REGION=$(jq -er .region "$EXAMPLE") || die "Region fehlt in $EXAMPLE."
     # ARN der vorhandenen LabRole auslesen.
     aws_run iam get-role --role-name LabRole ||
         die "$ERR"$'\n''Tragt die Rolle manuell in config/project.local.json ein. Siehe README.md.'
-    ROLE=$(jq -er '.Role.Arn | strings | select(length > 0)' <<<"$OUT") ||
-        die 'LabRole hat keine Rollen-ARN geliefert.'
+    ROLE=$(jq -r .Role.Arn <<<"$OUT")
     # Namen aus dem Hash der Rollen-ARN: pro Lab-Konto immer gleich,
     # ohne die Kontonummer selbst zu zeigen.
     PREFIX="gbs-fr-$(printf '%s' "$ROLE" | sha256sum | cut -c1-12)"
+    # Erst in TMP schreiben, dann verschieben: so entsteht nie eine halbe Datei.
     jq --arg role "$ROLE" --arg p "$PREFIX" '
         .lambda_role_arn = $role | .stack_name = $p | .function_name = "\($p)-analyse"
-        | .in_bucket = "\($p)-in" | .out_bucket = "\($p)-out"' "$EXAMPLE" >"$TMP/project.local.json" || die 'Lokale Konfiguration konnte nicht erzeugt werden.'
-    mv -- "$TMP/project.local.json" "$CONFIG" || die "Lokale Konfiguration konnte nicht gespeichert werden: $CONFIG"
+        | .in_bucket = "\($p)-in" | .out_bucket = "\($p)-out"' "$EXAMPLE" >"$TMP/config.json" &&
+        mv -- "$TMP/config.json" "$CONFIG" || die "Lokale Konfiguration nicht gespeichert: $CONFIG"
     echo 'Lokale Konfiguration erstellt: config/project.local.json'
 fi
 
@@ -80,8 +79,9 @@ PARAMS=$(jq -nc --arg rt "$RUNTIME" --arg role "$ROLE_ARN" --arg in "$IN_BUCKET"
 if aws_run cloudformation "$ACTION-stack" --stack-name "$STACK" \
         --template-body "file://$TMP/stack.json" --parameters "$PARAMS" --disable-rollback; then
     echo "CloudFormation läuft ($ACTION), bitte warten ..."
+    # Wartet, bis der Stack fertig ist (fragt CloudFormation regelmässig ab).
     aws --region "$REGION" cloudformation wait "stack-$ACTION-complete" --stack-name "$STACK" ||
-        die "CloudFormation fehlgeschlagen. Ursache: aws cloudformation describe-stack-events --stack-name $STACK --max-items 15 --region $REGION"
+        die "CloudFormation fehlgeschlagen. Ursache anzeigen:"$'\n'"aws cloudformation describe-stack-events --stack-name $STACK --max-items 15 --region $REGION"
 elif [[ $ERR == *'No updates are to be performed.'* ]]; then
     echo 'Stack entspricht bereits der Konfiguration.'      # Wiederholter Aufruf ohne Änderung
 else

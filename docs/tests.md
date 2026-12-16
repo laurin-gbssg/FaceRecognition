@@ -5,7 +5,7 @@ flowchart LR
   A["E2E: Entwicklung (Codex, 9.12.)"] --> B["TEAM-01 bis 03: Python (Laurin, 9.12.)"] --> C["TEAM-04 bis 06: Bash (Codex, 16.12.)"] --> D["TEAM-07 bis 10: Abnahme Nicolas (16.12.)"]
 ```
 
-Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu (WSL oder Lab-Terminal), Runtime `nodejs22.x`, Rolle `LabRole`. Die früheren Entwicklungsläufe (E2E) stehen mit allen Ausgaben in den [CLI-Aufzeichnungen](nachweise/lab-aufzeichnungen.md), der [ursprüngliche Protokollbestand](https://github.com/laurin-gbssg/FaceRecognition/tree/c84abb869eaa94ff00d0f5ec60f44532acfbb248/docs/nachweise) in der Git-Historie.
+Jeder Testfall hat ein Soll (erwartet), ein Ist (tatsächlich), ein Fazit und eine Massnahme. Alle Läufe: Region `us-east-1`, Ubuntu (WSL oder Lab-Terminal), Runtime `nodejs22.x`, Rolle `LabRole`. Die Entwicklungsläufe (E2E) sind unter [Erkenntnisse aus der Entwicklung](#erkenntnisse-aus-der-entwicklung) zusammengefasst.
 
 ## Abnahme der Bash-Fassung
 
@@ -114,74 +114,36 @@ Tester: Nicolas, 16. Dezember 2026, Zeiten in MEZ, Commit [`e76eb9c`](https://gi
 
 ![TEAM-10](nachweise/nicolas-a4-test.png)
 
-## Gruppenläufe
+## Gruppenläufe (Python-Vorgängerfassung)
 
-Python-Fassung, 9. Dezember 2026, Terminalkonto `laurin`. Vorher scheiterten drei Aufrufe (10:25 MEZ) mit `InvalidClientTokenId`; nach neuer Anmeldung liefen die Tests. Massnahme: zuerst die AWS-Identität prüfen.
+Tester: Laurin, 9. Dezember 2026, MEZ, mit der damaligen Python-Fassung (seit Commit `c7870b4` durch Bash ersetzt). Die Befehle stehen so, wie sie ausgeführt wurden. Vorher scheiterten drei Aufrufe (10:25) mit `InvalidClientTokenId`. Massnahme: zuerst die AWS-Identität prüfen.
 
-| Lauf (Zeit, Commit) | Befehl | Lauf-ID |
-|---|---|---|
-| TEAM-01 (10:35:26, `0d035c5`) | `python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'` | `72121b0fb0ec4251ab56d966790cfa4b` |
-| TEAM-02 (11:19:46, `52f3e4e`) | `python3 -B scripts/test.py testbilder/ohne-gesichter.png` | `510e070d9fd54ee5be86074d9f77ce93` |
-| TEAM-03 (11:20:26, `52f3e4e`) | `python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg` | `91ae3ed0642e44859586340269cbfcd4` |
-
-| Lauf | Soll | Ist | Fazit, Massnahme |
-|---|---|---|---|
-| TEAM-01 | Nur Jeff Bezos | Jeff Bezos 99.99990844726562 % | Bestanden, als Kontrollfall behalten |
-| TEAM-02 | Kein Treffer | Meldung, Listen leer | Bestanden, als Kontrollfall behalten |
-| TEAM-03 | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 % | Bestanden, AWS-Namensform dokumentiert |
-
-Jedem Befehl ging `date -Iseconds && git rev-parse --short HEAD &&` voraus.
-
-### TEAM-01 · Einzelporträt Jeff Bezos
+| Lauf (Zeit, Commit) | Befehl | Lauf-ID | Soll | Ist | Fazit, Massnahme |
+|---|---|---|---|---|---|
+| TEAM-01 (10:35:26, `0d035c5`) | `python3 -B scripts/test.py 'images-local/Jeff Bezos Einzelporträt.jpg'` | `72121b0fb0ec4251ab56d966790cfa4b` | Nur Jeff Bezos | Jeff Bezos 99.99990844726562 % | Bestanden, als Kontrollfall behalten |
+| TEAM-02 (11:19:46, `52f3e4e`) | `python3 -B scripts/test.py testbilder/ohne-gesichter.png` | `510e070d9fd54ee5be86074d9f77ce93` | Kein Treffer | Meldung, Listen leer ([JSON](nachweise/team-02-nulltreffer.json)) | Bestanden, als Kontrollfall behalten |
+| TEAM-03 (11:20:26, `52f3e4e`) | `python3 -B scripts/test.py testbilder/bezos-und-sanchez.jpg` | `91ae3ed0642e44859586340269cbfcd4` | Jeff Bezos und Lauren Sánchez | Bezos 99.99857330322266 %, «Laura Sánchez» 99.8359375 % ([JSON](nachweise/team-03-mehrpersonen.json)) | Bestanden, AWS-Namensform dokumentiert |
 
 ![TEAM-01 · Einzelporträt Jeff Bezos](nachweise/team-01-jeff-bezos.png)
 
-### TEAM-02 · Nulltreffer
-
-[Analyseantwort](nachweise/team-02-nulltreffer.json)
-
 ![TEAM-02 · Nulltreffer](nachweise/team-02-nulltreffer.png)
-
-### TEAM-03 · Mehrpersonenbild
-
-[Analyseantwort](nachweise/team-03-mehrpersonen.json)
 
 ![TEAM-03 · Mehrpersonenbild](nachweise/team-03-mehrpersonen.png)
 
-## Soll, Ist und Massnahme
+## Erkenntnisse aus der Entwicklung
 
-In allen acht Analysen lag wie erwartet ein lesbares JSON für den jeweiligen Upload vor. Die exakten Konfidenzwerte stehen in den verlinkten CLI-Ausgaben.
+Codex prüfte am 9. Dezember die Python-Fassung in acht Entwicklungsläufen (E2E). Die vollständigen Protokolle liegen in der [Git-Historie](https://github.com/laurin-gbssg/FaceRecognition/tree/69a12c4/docs/nachweise).
 
-| Lauf | Fachliches Soll | Ist und Fazit | Massnahme oder Empfehlung |
-|---|---|---|---|
-| [Vorprüfung](nachweise/lab-aufzeichnungen.md#vorprüfung) | Barack Obama | Rob Nabors. Fachliches Soll verfehlt. | Die Zuordnung mit dem endgültigen Testskript erneut prüfen. |
-| [E2E-01](nachweise/lab-aufzeichnungen.md#e2e-01) · Obama | Barack Obama | Rob Nabors. Fachliches Soll verfehlt. Der [direkte Rekognition-Aufruf](nachweise/lab-aufzeichnungen.md#direkter-rekognition-aufruf) lieferte denselben Namen. [JSON](nachweise/e2e-01.json) | Fehlzuordnung als Grenze der AWS-Erkennung festhalten und ein anderes Einzelporträt prüfen. |
-| [E2E-02](nachweise/lab-aufzeichnungen.md#e2e-02) · Ohne Gesichter | Leere Trefferliste | Nulltreffer mit Erfolgsmeldung. Bestanden. [JSON](nachweise/e2e-02.json) | Bild als Kontrolle für die erfolgreiche Nulltreffer-Ausgabe behalten. |
-| [E2E-03](nachweise/lab-aufzeichnungen.md#e2e-03) · Obama und Biden | Barack Obama und Joe Biden | Rob Nabors und Joe Biden. Fachliches Soll teilweise erfüllt. | Ein Vergleichsbild für zwei Treffer prüfen und die Abweichung festhalten. |
-| [E2E-01-R](nachweise/lab-aufzeichnungen.md#e2e-01-r) · Wiederholung | Barack Obama und neuer Ergebnisschlüssel | Wieder Rob Nabors. Ein eigener Ergebnisschlüssel belegt die technische Wiederholung. | Beide Lauf-IDs und die Fehlzuordnung im Vergleich festhalten. |
-| [E2E-04](nachweise/lab-aufzeichnungen.md#e2e-04) · Bezos, erstes Porträt | Nur Jeff Bezos | Jeff Bezos und Gina Riley. Fachliches Soll teilweise erfüllt. | Zusatztreffer dokumentieren und ein engeres Porträt vergleichen. |
-| [E2E-05](nachweise/lab-aufzeichnungen.md#e2e-05) · Bezos und Sánchez | Jeff Bezos und Lauren Sánchez | Jeff Bezos und «Laura Sánchez». Zwei passende Personen mit abweichender Namensform. [JSON](nachweise/e2e-05.json) | Die API-Namensform erhalten und Namensvarianten im Soll vermerken. |
-| [E2E-06](nachweise/lab-aufzeichnungen.md#e2e-06) · Bezos, enges Porträt | Nur Jeff Bezos | Nur Jeff Bezos im frisch installierten Stack. Bestanden. [JSON](nachweise/e2e-06.json) | Dieses Porträt für die wiederholbare Einzelprüfung verwenden. |
-
-## Installation und Wiederholung
-
-- [Erster Durchstich](nachweise/durchstich.md) mit Commit, Zeitpunkt und identischem S3-Schlüssel im Test und in CloudWatch.
-- [Stack-Update](nachweise/lab-aufzeichnungen.md#init--stack-update) und [Wiederholung](nachweise/lab-aufzeichnungen.md#init--wiederholung) mit derselben Konfiguration.
-- [Neuanlage mit anderen Namen](nachweise/lab-aufzeichnungen.md#init--neuanlage-mit-anderen-namen) und [Wiederholung](nachweise/lab-aufzeichnungen.md#init--wiederholung-mit-anderen-namen). E2E-06 prüft dort ein Bild mit Leerzeichen im Pfad.
-- [Tatsächliche AWS-Ressourcen und Rechte](nachweise/ressourcen.md).
-- [Nachprüfung der gestrafften Fassung](nachweise/lab-aufzeichnungen.md#nachprüfung-der-gestrafften-fassung) mit Update, Wiederholung und erfolgreichem Einzelporträt-Test.
-- [E2E-01](nachweise/lab-aufzeichnungen.md#e2e-01) und [E2E-01-R](nachweise/lab-aufzeichnungen.md#e2e-01-r) nutzten dasselbe Foto. Beide Tests lieferten ein eigenes Ergebnis mit unterschiedlichem S3-Schlüssel. Die fachliche Fehlzuordnung ist in beiden Läufen dokumentiert.
-- [Abgleich von Lambda-Logs, JSON und Terminal](nachweise/ressourcen.md#gleiche-ergebnisse-in-cloudwatch-json-und-testkonsole) für Nulltreffer, zwei Treffer und Einzelporträt.
+| Befund | Massnahme |
+|---|---|
+| Zwei Obama-Porträts lieferten «Rob Nabors», auch beim direkten Rekognition-Aufruf. | Grenze der Erkennung: Ein hoher `MatchConfidence`-Wert belegt keine Identität. Für die Tests nur Bilder mit eindeutigem Ergebnis verwendet. |
+| Das erste Bezos-Porträt ergab zusätzlich «Gina Riley». | Engeres Porträt `jeff-bezos.jpg` als Standardbild gewählt. |
+| Lauren Sánchez erscheint als «Laura Sánchez». | AWS-Namensform im Soll vermerkt. |
 
 ## Testbilder
 
-Die drei mitgelieferten Dateien sind bytegleich mit den in E2E-02, E2E-05 und E2E-06 getesteten Bildern. Die lokalen Namen aus den früheren Protokollen stehen in Klammern.
-
 | Datei | Herkunft und Nutzung |
 |---|---|
-| `Porträt Test.jpg` | Barack Obama, US-Bundeswerk von Pete Souza. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg) |
-| [ohne-gesichter.png](../testbilder/ohne-gesichter.png) (`Ohne Gesichter.png`) | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
-| `Zwei Persönlichkeiten.jpg` | Barack Obama und Joe Biden, US-Bundeswerk von Chuck Kennedy. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Official_portrait_of_President_Obama_and_Vice_President_Biden_2012.jpg) |
-| `Jeff Bezos.jpg` | Ausschnitt eines Fotos von Tim D. Godbee, US-Bundeswerk. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Amazon_CEO_and_founder_Jeff_Bezos_in_Seattle,_March_3,_2016.JPG) |
-| [bezos-und-sanchez.jpg](../testbilder/bezos-und-sanchez.jpg) (`Bezos und Sánchez.jpg`) | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt, unverändert übernommen. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| [jeff-bezos.jpg](../testbilder/jeff-bezos.jpg) (`Jeff Bezos Einzelporträt.jpg`) | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk, unverändert übernommen. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |
+| [jeff-bezos.jpg](../testbilder/jeff-bezos.jpg) | Ausschnitt eines Fotos von Adrian Cadiz, US-Bundeswerk, unverändert übernommen. [Quelle und Nutzung](https://commons.wikimedia.org/wiki/File:Secretary_of_Defense_Ash_Carter_meets_with_Jeff_Bezos%2C_May_5%2C_2016_%281%29_%28cropped%29.jpg) |
+| [ohne-gesichter.png](../testbilder/ohne-gesichter.png) | Einfarbiges Testbild, von Codex für das Projekt erzeugt. |
+| [bezos-und-sanchez.jpg](../testbilder/bezos-und-sanchez.jpg) | Jeff Bezos und Lauren Sánchez, Andrew Parsons / No 10 Downing Street. Vorhandener Commons-Ausschnitt, unverändert übernommen. [Quelle](https://commons.wikimedia.org/wiki/File:Lauren_S%C3%A1nchez_and_Jeff_Bezos.jpg) · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Lädt ein Bild in den In-Bucket, wartet auf das Ergebnis im Out-Bucket und zeigt die Treffer.
 # Aufruf: bash scripts/test.sh [BILD] [--config DATEI] [--timeout SEKUNDEN] [--output-dir ORDNER]
-# Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026
+# Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026, geändert 16.12.2026
 # Erstellt mit Codex, mit Claude nach Bash übertragen (siehe docs/ki-nutzung.md).
 # Quellen: https://docs.aws.amazon.com/cli/latest/reference/s3api/put-object.html
 #          https://docs.aws.amazon.com/cli/latest/reference/s3api/get-object.html
@@ -32,9 +32,10 @@ case $(od -An -N4 -tx1 "$IMAGE" | tr -d ' \n') in   # erste 4 Bytes als Hex
     *)        die 'Die Datei ist weder ein PNG- noch ein JPEG-Bild.' ;;
 esac
 
-# --- 2. Konfiguration und Anmeldung prüfen ----------------------------------
+# --- 2. Konfiguration, Anmeldung und Ausgabeordner prüfen (vor dem Upload) --
 load_config "$CONFIG"
 check_identity
+mkdir -p -- "$OUTPUT_DIR" || die "Ausgabeordner konnte nicht angelegt werden: $OUTPUT_DIR"
 
 # --- 3. Schlüssel festlegen -------------------------------------------------
 # Eine Zufalls-ID pro Lauf macht jeden Upload eindeutig.
@@ -51,8 +52,6 @@ aws_must s3api put-object --bucket "$IN_BUCKET" --key "$INPUT_KEY" \
     --content-type "$CONTENT_TYPE" --body "$IMAGE"
 
 # --- 5. Auf das Ergebnis warten (alle 3 Sekunden nachsehen) -----------------
-mkdir -p -- "$OUTPUT_DIR" || die "Ausgabeordner konnte nicht angelegt werden: $OUTPUT_DIR"
-RESULT="$OUTPUT_DIR/$RUN_ID.json"
 DOWNLOAD="$TMP/result.json"
 LOG_HINT="Lambda-Logs prüfen: aws logs tail /aws/lambda/$FUNCTION --since 15m --region $REGION"
 END=$((SECONDS + TIMEOUT))
@@ -63,17 +62,14 @@ until aws_run s3api get-object --bucket "$OUT_BUCKET" --key "$RESULT_KEY" "$DOWN
     sleep 3
 done
 
-# --- 6. Namen und MatchConfidence übersichtlich ausgeben --------------------
-SUMMARY=$(jq -ers '
-    if length == 1 and (.[0] | type == "object") then .[0]
-    else error("Genau eine JSON-Antwort erwartet") end
-    | if (.CelebrityFaces | type) != "array" or (.UnrecognizedFaces | type) != "array" then
-        error("Trefferlisten fehlen")
-      elif .CelebrityFaces | any((.Name | type) != "string" or (.MatchConfidence | type) != "number") then
-        error("Treffer ohne Name oder MatchConfidence")
-      elif .CelebrityFaces == [] then "Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt."
-      else [.CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%"] | join("\n")
-      end' "$DOWNLOAD") || die "Ungültige Analyseantwort für Lauf $RUN_ID."
+# --- 6. Antwort prüfen, speichern und Treffer ausgeben ----------------------
+# Pro erkannter Person eine Zeile. Fehlt die Trefferliste, bricht jq mit einem Fehler ab.
+SUMMARY=$(jq -er '
+    if (.CelebrityFaces | type) != "array" then error("Trefferliste fehlt")
+    elif .CelebrityFaces == [] then "Analyse erfolgreich. Keine bekannten Persönlichkeiten erkannt."
+    else .CelebrityFaces[] | "\(.Name) – MatchConfidence: \(.MatchConfidence)%"
+    end' "$DOWNLOAD") || die "Ungültige Analyseantwort für Lauf $RUN_ID."
+RESULT="$OUTPUT_DIR/$RUN_ID.json"
 mv -- "$DOWNLOAD" "$RESULT" || die "Analyseantwort konnte nicht gespeichert werden: $RESULT"
-printf '%s\n' "$SUMMARY"
+echo "$SUMMARY"
 echo "JSON-Datei: $RESULT"

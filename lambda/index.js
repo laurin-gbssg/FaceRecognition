@@ -1,6 +1,6 @@
 // FaceRecognition – Lambda-Funktion: analysiert Fotos aus dem In-Bucket mit Rekognition
 // und speichert das Ergebnis als JSON im Out-Bucket.
-// Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026
+// Autoren: Laurin Polla, Nicolas Rickenbach · Datum: 09.12.2026, geändert 16.12.2026
 // Erstellt mit Codex, mit Claude gekürzt und kommentiert (siehe docs/ki-nutzung.md).
 // Quellen:
 //   https://docs.aws.amazon.com/rekognition/latest/dg/celebrities.html
@@ -18,10 +18,8 @@ const rekognition = new RekognitionClient({});
 
 // Wird von S3 bei jedem Upload in den In-Bucket aufgerufen.
 exports.handler = async (event) => {
-  // S3 sendet beim Einrichten des Triggers ein Testereignis ohne Records.
-  if (!event.Records) return;
-
-  for (const record of event.Records) {
+  // Ein Ereignis kann mehrere Uploads enthalten. Ohne Records (z. B. Testaufruf) passiert nichts.
+  for (const record of event.Records ?? []) {
     const bucket = record.s3.bucket.name;
     // S3 liefert den Schlüssel URL-kodiert (Leerzeichen als "+").
     const key = decodeURIComponent(record.s3.object.key.replace(/\+/g, ' '));
@@ -31,6 +29,7 @@ exports.handler = async (event) => {
 
 async function analyse(bucket, key) {
   // Rekognition liest das Bild direkt aus S3 und sucht bekannte Persönlichkeiten.
+  // $metadata (technische Antwortdaten des SDK) wird abgetrennt und nicht gespeichert.
   const { $metadata, ...result } = await rekognition.send(new RecognizeCelebritiesCommand({
     Image: { S3Object: { Bucket: bucket, Name: key } },
   }));

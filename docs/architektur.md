@@ -30,7 +30,7 @@ flowchart LR
   L -->|LabRole| Z[Bild lesen, Rekognition, JSON schreiben, Logs]
 ```
 
-Die Aufrufberechtigung gilt nur für den In-Bucket und das Lab-Konto. Die CLI braucht `iam:PassRole`, für die Erstkonfiguration `iam:GetRole` und `s3:ListBucket` am Out-Bucket. [Ressourcenkontrolle](nachweise/ressourcen.md)
+Die Aufrufberechtigung gilt nur für den In-Bucket und das Lab-Konto. Die CLI braucht `iam:PassRole`, für die Erstkonfiguration `iam:GetRole` und `s3:ListBucket` am Out-Bucket. [Ressourcenkontrolle](tests.md#geprüfte-ressourcen)
 
 [AWS Lambda – S3-Ereignisse](https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html) · [CloudFormation – Benachrichtigungen](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-s3-bucket-notificationconfiguration.html)
 
