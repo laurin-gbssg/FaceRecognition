@@ -46,6 +46,7 @@ Der Test erlaubt `--timeout` in Sekunden und `--output-dir` für die heruntergel
 | Fehlerbild | Prüfschritt |
 |---|---|
 | `ExpiredToken` oder `InvalidClientTokenId` | Alle drei Lab-Werte aktualisieren. Bei falscher Identität auch bestehende `AWS_*`-Variablen oder ein aktives `AWS_PROFILE` prüfen. Danach `aws sts get-caller-identity --region us-east-1` wiederholen. |
+| `InvalidAccessKeyId` nach `aws configure` | `aws configure` fragt den Session Token nicht ab. Den ganzen Block `[default]` inklusive `aws_session_token` in `~/.aws/credentials` einfügen. |
 | Zugriff verweigert oder Stackfehler | Die von Init ausgegebenen CloudFormation-Ereignisse abfragen. Aktion, Identität, `iam:PassRole` und Rolle prüfen. |
 | Bucketname vergeben | Einen eindeutigen Namen im gemeinsamen S3-Namensraum wählen. Bei `403` im Bucket-Preflight auch Konto und Rechte prüfen. |
 | Upload vorhanden, JSON fehlt | Den S3-Schlüssel im Lambda-Log suchen. In-Bucket-Trigger, Aufrufberechtigung und Ausführungsrolle prüfen. Der Test zeigt bei Downloadfehlern den Befehl zur Logabfrage. |
