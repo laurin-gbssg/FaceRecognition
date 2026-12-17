@@ -6,20 +6,20 @@ Das Diagramm zeigt, wer was beigetragen hat, die Tabelle die Details je Komponen
 flowchart LR
   X[Codex] --> P[Python-Fassung, Infrastruktur, Doku, Lab-Abnahme]
   C[Claude] --> B[Bash-Übertragung, Korrekturen, Doku-Kürzung, Ausführung der Abnahme]
-  H[Laurin und Nicolas] --> E[Entscheide, eigene Tests, offene Reviews]
+  H[Laurin und Nicolas] --> E[Entscheide, Anpassungen, eigene Tests, Reviews]
 ```
 
 | Komponente | Tool | Umfang und übernommen | Eigene Entscheide und Beiträge | Menschliche Prüfung |
 |---|---|---|---|---|
 | Masterprompt und Planung · [Projektorganisation](abnahme.md) | Codex | Abgleich mit dem Auftrag, Aufgabenübersicht; KI-Hilfe beim Masterprompt selbst offen | Wunsch nach einfachem Linux-Ablauf, Zweiergruppe | Freigabe laut Laurin mit Lehrperson geklärt |
-| Architektur · [Datenfluss und Rechte](architektur.md) | Codex, Claude | Datenfluss und Rechte beschrieben; Claude: Kürzung und Mermaid-Diagramme | offen | offen |
+| Architektur · [Datenfluss und Rechte](architektur.md) | Codex, Claude | Datenfluss und Rechte beschrieben; Claude: Kürzung und Mermaid-Diagramme | Gruppe: selbst und mithilfe von Prompts angepasst | Laurin und Nicolas: gegengelesen |
 | Diagramme (Mermaid) in README und `docs/` | Claude | Datenfluss, Rechte, Installation, Organisation; ersetzen das frühere SVG von Codex | Laurin: Auftrag zur Kürzung | Nicolas: alle 9 Diagramme am 16.12. in der A4-Druckvorschau geprüft, lesbar und vollständig |
-| Infrastruktur · [CloudFormation](../infra/stack.json) und [Beispielkonfiguration](../config/project.example.json) | Codex, Claude | Vorlage und Konfiguration; Claude: Angaben zu Autoren und Quellen | offen | Codex prüfte die AWS-Ressourcen; Nicolas: [Neuanlage mit anderen Namen](tests.md#namen-ändern-a4) |
-| Lambda · [index.js](../lambda/index.js) | Codex, Claude | Codex: Handler; Claude: Kürzung, Kommentare | Nicolas liess am 9.12. vereinfachen | Code-Review offen |
+| Infrastruktur · [CloudFormation](../infra/stack.json) und [Beispielkonfiguration](../config/project.example.json) | Codex, Claude | Vorlage und Konfiguration; Claude: Angaben zu Autoren und Quellen | Gruppe: selbst und mithilfe von Prompts angepasst | Codex prüfte die AWS-Ressourcen; Nicolas: [Neuanlage mit anderen Namen](tests.md#namen-ändern-a4) |
+| Lambda · [index.js](../lambda/index.js) | Codex, Claude | Codex: Handler; Claude: Kürzung, Kommentare | Nicolas liess am 9.12. vereinfachen | Nicolas: Code-Review 16.12., Befund gut |
 | Init · [init.sh](../scripts/init.sh) und [common.sh](../scripts/common.sh) | Codex, Claude | Codex: Python-Fassung; Claude: Bash, Argumentprüfung | Laurin: kurzer Ablauf; Nicolas: Bash statt Python | Lab-Lauf durch Codex; Nicolas: [Abnahme](tests.md#abnahme-nicolas) |
 | Testskript · [test.sh](../scripts/test.sh) | Codex, Claude | Codex: Upload, Warten, Ausgabe; Claude: Bash | Laurin: Tests und Screenshots; Nicolas: Bash | Bash-Läufe durch Codex; Nicolas: [Abnahme](tests.md#abnahme-nicolas) |
-| Dokumentation · [README](../README.md) und [Testprotokoll](tests.md) | Codex, Claude | Codex: Texte; Claude: Hinweise, Ergänzungen, Kürzung | Laurin: Rückmeldung, Screenshots, Auftrag zur Kürzung | Lektorat offen |
-| Testplanung und Testbilder · [Quellen](tests.md#testbilder), `testbilder/` | Codex | Soll für drei Fälle, Bilder und Quellen | offen | Ergebnisse dokumentiert |
+| Dokumentation · [README](../README.md) und [Testprotokoll](tests.md) | Codex, Claude | Codex: Texte; Claude: Hinweise, Ergänzungen, Kürzung | Laurin: Rückmeldung, Screenshots, Auftrag zur Kürzung | Laurin und Nicolas: gegengelesen |
+| Testplanung und Testbilder · [Quellen](tests.md#testbilder), `testbilder/` | Codex | Soll für drei Fälle, Bilder und Quellen | Gruppe: selbst und mithilfe von Prompts angepasst | Ergebnisse dokumentiert |
 | Lab-Tests und Fehlersuche · [Erkenntnisse](tests.md#erkenntnisse-aus-der-entwicklung) | Codex | Lab-Läufe, Vergleich, Protokolle | Laurin: Anmeldung und eigene Läufe | TEAM-01 bis 03 mit Original-Screenshots |
 
 ## Ergänzungen vom 16. Dezember 2026
