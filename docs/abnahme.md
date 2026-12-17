@@ -47,9 +47,3 @@ Alle Zeiten in MEZ. Die Commits belegen jeden Eintrag in der Git-Historie.
 | 16.12., 14:27 | Nicolas | A4-Druckvorschau (Hochformat) aller 9 Mermaid-Diagramme in README, `architektur.md`, `abnahme.md`, `tests.md` und `ki-nutzung.md` auf GitHub | Alle sichtbar, lesbar, nichts abgeschnitten |
 | 16.12., 14:36–14:43 | Nicolas mit Claude | Schlussbereinigung von Code und Doku, Python-Entwicklungsprotokolle durch Zusammenfassung ersetzt, Nachtest im Lab | [Nachtest](tests.md#nachtest-nach-der-schlussbereinigung): Init zweimal, drei Bilder und ein Fehlerfall wie erwartet |
 
-## Abschluss vor der Abgabe
-
-- Nicolas: Code-Review von `lambda/` und `scripts/` mit Datum, Commit und Befund committen.
-- Laurin: Review von Skripten und Anleitung mit Datum, Commit und Befund committen.
-- Beide: Screenshots, Quellen und KI-Angaben prüfen.
-- Laurin: Zugriff von `frm1971` prüfen und Link per Teams senden.
