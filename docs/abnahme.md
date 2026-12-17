@@ -9,7 +9,7 @@ Wer was gemacht hat und was noch offen ist:
 ```mermaid
 flowchart LR
   L[Laurin] --> L1[Planung, erste Fassung mit Codex, Lab-Tests]
-  L --> L2[offen: Code-Review und Gegenlesen]
+  L --> L2[Review Skripte und Anleitung 17.12.]
   N[Nicolas] --> N1[Bash-Umstellung, Vereinfachung, Kommentare]
   N --> N2[Abnahme TEAM-07 bis 14, Lauf mit anderen Namen]
   N --> N3[A4-Druckvorschau der Diagramme geprüft]
@@ -47,3 +47,7 @@ Alle Zeiten in MEZ. Die Commits belegen jeden Eintrag in der Git-Historie.
 | 16.12., 14:27 | Nicolas | A4-Druckvorschau (Hochformat) aller 9 Mermaid-Diagramme in README, `architektur.md`, `abnahme.md`, `tests.md` und `ki-nutzung.md` auf GitHub | Alle sichtbar, lesbar, nichts abgeschnitten |
 | 16.12., 14:36–14:43 | Nicolas mit Claude | Schlussbereinigung von Code und Doku, Python-Entwicklungsprotokolle durch Zusammenfassung ersetzt, Nachtest im Lab | [Nachtest](tests.md#nachtest-nach-der-schlussbereinigung): Init zweimal, drei Bilder und ein Fehlerfall wie erwartet |
 
+
+## Review Laurin
+
+17.12.2026, Commit 5bb72f2: Skripte und Anleitung angeschaut. Befund: passt, keine Änderungen.
